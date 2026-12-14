@@ -1,0 +1,151 @@
+/**
+ * StellarService — builds escrow deposit XDR and handles post-signing confirmations.
+ *
+ * When ESCROW_CONTRACT_ID is not set, returns stub data clearly labelled as such.
+ * This lets the app run end-to-end in demo mode without a deployed contract.
+ */
+
+import { createHash } from 'crypto';
+
+let escrowClientInstance: import('@boomerang/stellar').EscrowClient | null | undefined =
+  undefined;
+
+async function getEscrowClient() {
+  if (escrowClientInstance !== undefined) return escrowClientInstance;
+  const { createEscrowClient } = await import('@boomerang/stellar');
+  escrowClientInstance = createEscrowClient();
+  return escrowClientInstance;
+}
+
+export interface DepositInstructions {
+  contractId: string;
+  paymentIntentId: string;
+  usdcAmount: string;
+  /** Pre-built XDR the wallet should sign. Empty string if contract not configured. */
+  unsignedXdr: string;
+  /** True when this is a real XDR, false when stub */
+  isLive: boolean;
+}
+
+export async function buildDepositInstructions(params: {
+  payerPublicKey: string;
+  usdcAmountUsdc: string; // decimal string e.g. "12.345000"
+  paymentId: string;
+}): Promise<DepositInstructions> {
+  const contractId = process.env.ESCROW_CONTRACT_ID ?? '';
+
+  if (!contractId) {
+    // Stub — no contract deployed yet
+    return {
+      contractId: 'NOT_DEPLOYED',
+      paymentIntentId: params.paymentId,
+      usdcAmount: params.usdcAmountUsdc,
+      unsignedXdr: '',
+      isLive: false,
+    };
+  }
+
+  const client = await getEscrowClient();
+  if (!client) {
+    return {
+      contractId,
+      paymentIntentId: params.paymentId,
+      usdcAmount: params.usdcAmountUsdc,
+      unsignedXdr: '',
+      isLive: false,
+    };
+  }
+
+  // Convert decimal USDC to Stellar stroop units (7 decimal places)
+  const usdcStroops = BigInt(
+    Math.round(parseFloat(params.usdcAmountUsdc) * 10_000_000),
+  );
+
+  const xdr = await client.buildDepositXdr({
+    payerPublicKey: params.payerPublicKey,
+    usdcAmount: usdcStroops,
+    paymentId: params.paymentId,
+  });
+
+  return {
+    contractId,
+    paymentIntentId: params.paymentId,
+    usdcAmount: params.usdcAmountUsdc,
+    unsignedXdr: xdr,
+    isLive: true,
+  };
+}
+
+export async function buildRefundInstructions(params: {
+  payerPublicKey: string;
+  paymentId: string;
+  evidenceHash: string;
+}): Promise<DepositInstructions> {
+  const contractId = process.env.ESCROW_CONTRACT_ID ?? '';
+  if (!contractId) {
+    return {
+      contractId: 'NOT_DEPLOYED',
+      paymentIntentId: params.paymentId,
+      usdcAmount: '0',
+      unsignedXdr: '',
+      isLive: false,
+    };
+  }
+  const client = await getEscrowClient();
+  if (!client) {
+    return { contractId, paymentIntentId: params.paymentId, usdcAmount: '0', unsignedXdr: '', isLive: false };
+  }
+  const xdr = await client.buildRefundXdr({
+    payerPublicKey: params.payerPublicKey,
+    paymentId: params.paymentId,
+    evidenceHash: params.evidenceHash,
+  });
+  return { contractId, paymentIntentId: params.paymentId, usdcAmount: '0', unsignedXdr: xdr, isLive: true };
+}
+
+/**
+ * Submit a wallet-signed escrow deposit transaction to the Stellar network.
+ * The frontend signs the XDR with Varial and sends the signed XDR here.
+ * We submit it to Horizon and return the transaction hash.
+ */
+export async function submitSignedEscrowTx(signedXdr: string): Promise<string> {
+  const { TransactionBuilder, Networks, Horizon } = await import('@stellar/stellar-sdk');
+  const server = new Horizon.Server(
+    process.env.STELLAR_HORIZON_URL ?? 'https://horizon-testnet.stellar.org',
+    { allowHttp: false },
+  );
+  const tx = TransactionBuilder.fromXDR(signedXdr, Networks.TESTNET);
+  const result = await server.submitTransaction(tx);
+  return result.hash;
+}
+
+export async function submitSuccessAttestation(params: {
+  paymentId: string;
+  evidenceHash: string;
+}): Promise<string | null> {
+  const client = await getEscrowClient();
+  if (!client) return null;
+  return client.settleSuccess(params);
+}
+
+export async function submitRefundAttestation(params: {
+  paymentId: string;
+  evidenceHash: string;
+}): Promise<string | null> {
+  const client = await getEscrowClient();
+  if (!client) return null;
+  return client.settleRefund(params);
+}
+
+export async function anchorEvidenceOnStellar(evidenceHash: string): Promise<string | null> {
+  const client = await getEscrowClient();
+  if (!client) return null;
+  return client.anchorEvidence(evidenceHash);
+}
+
+/** Generate evidence hash from payment data */
+export function generateEvidenceHash(bundle: unknown): string {
+  return createHash('sha256')
+    .update(JSON.stringify(bundle))
+    .digest('hex');
+}

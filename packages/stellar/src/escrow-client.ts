@@ -1,0 +1,238 @@
+/**
+ * Soroban Escrow Contract Client
+ *
+ * Builds and submits Stellar transactions for escrow interactions.
+ * All sensitive operations use the backend verifier keypair.
+ */
+
+import {
+  Contract,
+  Keypair,
+  Networks,
+  SorobanRpc,
+  TransactionBuilder,
+  xdr,
+  nativeToScVal,
+  Address,
+  hash,
+} from '@stellar/stellar-sdk';
+
+export const TESTNET_CONFIG = {
+  rpcUrl: process.env.STELLAR_RPC_URL ?? 'https://soroban-testnet.stellar.org',
+  networkPassphrase: Networks.TESTNET,
+  usdcIssuer: process.env.STELLAR_USDC_ISSUER ?? 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
+  contractId: process.env.ESCROW_CONTRACT_ID ?? '',
+};
+
+export type EscrowState = 'Active' | 'Released' | 'Refunded';
+
+export interface EscrowInfo {
+  payer: string;
+  amount: bigint;
+  state: EscrowState;
+  intentHash: string;
+  createdAt: bigint;
+  evidenceHash?: string;
+}
+
+export class EscrowClient {
+  private server: SorobanRpc.Server;
+  private contract: Contract;
+  private verifierKeypair: Keypair;
+
+  constructor() {
+    if (!TESTNET_CONFIG.contractId) {
+      throw new Error('ESCROW_CONTRACT_ID is not set');
+    }
+    if (!process.env.VERIFIER_SECRET_KEY) {
+      throw new Error('VERIFIER_SECRET_KEY is not set');
+    }
+    this.server = new SorobanRpc.Server(TESTNET_CONFIG.rpcUrl, { allowHttp: false });
+    this.contract = new Contract(TESTNET_CONFIG.contractId);
+    this.verifierKeypair = Keypair.fromSecret(process.env.VERIFIER_SECRET_KEY);
+  }
+
+  /** SHA-256 of the payment intent ID as a 32-byte Buffer */
+  static intentHash(paymentId: string): Buffer {
+    return Buffer.from(hash(Buffer.from(paymentId, 'utf-8')));
+  }
+
+  /** Build an unsigned refund transaction XDR for the payer to sign */
+  async buildRefundXdr(params: {
+    payerPublicKey: string;
+    paymentId: string;
+    evidenceHash: string;
+  }): Promise<string> {
+    const account = await this.server.getAccount(this.verifierKeypair.publicKey());
+    const intentHashBuf = EscrowClient.intentHash(params.paymentId);
+    const evidenceBuf = Buffer.from(params.evidenceHash, 'hex');
+
+    // The verifier signs the refund attestation — not the payer
+    const tx = new TransactionBuilder(account, {
+      fee: '100000',
+      networkPassphrase: TESTNET_CONFIG.networkPassphrase,
+    })
+      .addOperation(
+        this.contract.call(
+          'settle_refund',
+          nativeToScVal(this.verifierKeypair.publicKey(), { type: 'address' }),
+          xdr.ScVal.scvBytes(intentHashBuf),
+          xdr.ScVal.scvBytes(evidenceBuf),
+        ),
+      )
+      .setTimeout(300)
+      .build();
+
+    const prepared = await this.server.prepareTransaction(tx);
+    return prepared.toXDR();
+  }
+
+
+  async buildDepositXdr(params: {
+    payerPublicKey: string;
+    usdcAmount: bigint; // in stroops (7 decimal places)
+    paymentId: string;
+  }): Promise<string> {
+    const account = await this.server.getAccount(params.payerPublicKey);
+    const intentHashBuf = EscrowClient.intentHash(params.paymentId);
+
+    const tx = new TransactionBuilder(account, {
+      fee: '100000',
+      networkPassphrase: TESTNET_CONFIG.networkPassphrase,
+    })
+      .addOperation(
+        this.contract.call(
+          'create_escrow',
+          nativeToScVal(params.payerPublicKey, { type: 'address' }),
+          nativeToScVal(params.usdcAmount, { type: 'i128' }),
+          xdr.ScVal.scvBytes(intentHashBuf),
+        ),
+      )
+      .setTimeout(300)
+      .build();
+
+    const prepared = await this.server.prepareTransaction(tx);
+    return prepared.toXDR();
+  }
+
+  /** Submit a settlement attestation (success) — signed by the backend verifier */
+  async settleSuccess(params: {
+    paymentId: string;
+    evidenceHash: string;
+  }): Promise<string> {
+    const account = await this.server.getAccount(this.verifierKeypair.publicKey());
+    const intentHashBuf = EscrowClient.intentHash(params.paymentId);
+    const evidenceBuf = Buffer.from(params.evidenceHash, 'hex');
+
+    const tx = new TransactionBuilder(account, {
+      fee: '100000',
+      networkPassphrase: TESTNET_CONFIG.networkPassphrase,
+    })
+      .addOperation(
+        this.contract.call(
+          'settle_success',
+          nativeToScVal(this.verifierKeypair.publicKey(), { type: 'address' }),
+          xdr.ScVal.scvBytes(intentHashBuf),
+          xdr.ScVal.scvBytes(evidenceBuf),
+        ),
+      )
+      .setTimeout(300)
+      .build();
+
+    tx.sign(this.verifierKeypair);
+    const result = await this.server.sendTransaction(tx);
+
+    if (result.status === 'ERROR') {
+      throw new Error(`settle_success failed: ${JSON.stringify(result.errorResult)}`);
+    }
+
+    // Poll for confirmation
+    return await this.waitForTransaction(result.hash);
+  }
+
+  /** Submit a refund attestation — signed by the backend verifier */
+  async settleRefund(params: {
+    paymentId: string;
+    evidenceHash: string;
+  }): Promise<string> {
+    const account = await this.server.getAccount(this.verifierKeypair.publicKey());
+    const intentHashBuf = EscrowClient.intentHash(params.paymentId);
+    const evidenceBuf = Buffer.from(params.evidenceHash, 'hex');
+
+    const tx = new TransactionBuilder(account, {
+      fee: '100000',
+      networkPassphrase: TESTNET_CONFIG.networkPassphrase,
+    })
+      .addOperation(
+        this.contract.call(
+          'settle_refund',
+          nativeToScVal(this.verifierKeypair.publicKey(), { type: 'address' }),
+          xdr.ScVal.scvBytes(intentHashBuf),
+          xdr.ScVal.scvBytes(evidenceBuf),
+        ),
+      )
+      .setTimeout(300)
+      .build();
+
+    tx.sign(this.verifierKeypair);
+    const result = await this.server.sendTransaction(tx);
+
+    if (result.status === 'ERROR') {
+      throw new Error(`settle_refund failed: ${JSON.stringify(result.errorResult)}`);
+    }
+
+    return await this.waitForTransaction(result.hash);
+  }
+
+  /** Anchor evidence hash on Stellar via a memo on a minimal payment */
+  async anchorEvidence(evidenceHash: string): Promise<string> {
+    const account = await this.server.getAccount(this.verifierKeypair.publicKey());
+
+    const tx = new TransactionBuilder(account, {
+      fee: '100',
+      networkPassphrase: TESTNET_CONFIG.networkPassphrase,
+    })
+      .addMemo({ type: 'hash', value: Buffer.from(evidenceHash, 'hex').subarray(0, 32) } as Parameters<typeof TransactionBuilder.prototype.addMemo>[0])
+      .addOperation(
+        // Self-payment to carry the memo
+        (await import('@stellar/stellar-sdk')).Operation.payment({
+          destination: this.verifierKeypair.publicKey(),
+          asset: (await import('@stellar/stellar-sdk')).Asset.native(),
+          amount: '0.0000001',
+        }),
+      )
+      .setTimeout(300)
+      .build();
+
+    tx.sign(this.verifierKeypair);
+    const result = await this.server.sendTransaction(tx);
+
+    if (result.status === 'ERROR') {
+      throw new Error(`anchorEvidence failed: ${JSON.stringify(result.errorResult)}`);
+    }
+
+    return await this.waitForTransaction(result.hash);
+  }
+
+  private async waitForTransaction(txHash: string, maxAttempts = 20): Promise<string> {
+    for (let i = 0; i < maxAttempts; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const status = await this.server.getTransaction(txHash);
+      if (status.status === SorobanRpc.Api.GetTransactionStatus.SUCCESS) {
+        return txHash;
+      }
+      if (status.status === SorobanRpc.Api.GetTransactionStatus.FAILED) {
+        throw new Error(`Transaction ${txHash} failed`);
+      }
+    }
+    throw new Error(`Transaction ${txHash} did not confirm within timeout`);
+  }
+}
+
+/** Returns null when ESCROW_CONTRACT_ID is not configured — prevents crashes in dev */
+export function createEscrowClient(): EscrowClient | null {
+  if (!process.env.ESCROW_CONTRACT_ID || !process.env.VERIFIER_SECRET_KEY) {
+    return null;
+  }
+  return new EscrowClient();
+}

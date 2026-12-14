@@ -1,0 +1,172 @@
+// Boomerang — Prisma schema
+// All sensitive payment data stored server-side only.
+// Nothing here goes on-chain except evidence hashes.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PaymentState {
+  CREATED
+  QUOTED
+  ESCROWED
+  PAYOUT_PROCESSING
+  PAYOUT_UNKNOWN
+  PAYOUT_SUCCESS
+  PAYOUT_FAILED
+  RETRY_PENDING
+  REFUND_AVAILABLE
+  REFUNDED
+  COMPLETED
+  UNDER_REVIEW
+}
+
+enum TimelineEventType {
+  PAYMENT_CREATED
+  QR_PARSED
+  QUOTE_RECEIVED
+  QUOTE_ACCEPTED
+  QUOTE_EXPIRED
+  ESCROW_SUBMITTED
+  ESCROW_CONFIRMED
+  PAYOUT_INITIATED
+  PROVIDER_STATUS_UPDATE
+  VERIFICATION_ATTEMPT
+  RECOVERY_CLASSIFIED
+  RETRY_INITIATED
+  RETRY_RESOLVED
+  REFUND_REQUESTED
+  REFUND_CONFIRMED
+  ESCROW_RELEASED
+  REVIEW_FLAGGED
+  EVIDENCE_ANCHORED
+}
+
+model Payment {
+  id                      String       @id @default(uuid())
+  state                   PaymentState @default(CREATED)
+
+  // Payer
+  payerWalletAddress      String
+  payerUserId             String?
+
+  // Recipient — stored server-side, never on-chain
+  recipientQrHash         String       // SHA-256 of raw QR — safe to store
+  recipientBankBin        String
+  recipientAccountNumber  String       // server-side only
+  recipientAccountName    String?
+
+  // Quote snapshot
+  quoteId                 String       @unique
+  vndAmount               Decimal      @db.Decimal(18, 2)
+  usdcAmount              Decimal      @db.Decimal(18, 6)
+  exchangeRate            Decimal      @db.Decimal(18, 6)
+  fee                     Decimal      @db.Decimal(18, 6)
+  quoteExpiresAt          DateTime
+  quoteIsLive             Boolean      @default(false)
+
+  // Escrow
+  escrowTransactionHash   String?
+  escrowLedgerSequence    Int?
+
+  // Provider
+  providerOrderId         String?
+  retryCount              Int          @default(0)
+
+  // Recovery
+  recoveryCategory        String?
+  recoveryFailureReason   String?
+  recoveryExplanation     String?
+  recoveryRetryPermitted  Boolean?
+  recoveryRefundPermitted Boolean?
+  providerStatusRaw       String?
+  providerReasonCodeRaw   String?
+
+  // Final settlement
+  finalTransactionHash    String?
+
+  // Evidence
+  evidenceHash            String?
+  stellarEvidenceTxHash   String?
+
+  // Simulation flag
+  isSimulated             Boolean      @default(false)
+
+  createdAt               DateTime     @default(now())
+  updatedAt               DateTime     @updatedAt
+
+  timeline                TimelineEvent[]
+  retryRecords            RetryRecord[]
+  stateHistory            StateHistory[]
+
+  @@index([payerWalletAddress])
+  @@index([state])
+  @@index([providerOrderId])
+}
+
+model TimelineEvent {
+  id                 String            @id @default(uuid())
+  paymentId          String
+  payment            Payment           @relation(fields: [paymentId], references: [id])
+  eventType          TimelineEventType
+  source             String            // 'user' | 'backend' | 'provider' | 'contract' | 'system'
+  relatedId          String?
+  evidenceRef        String?
+  verificationStatus String            @default("unverified")
+  metadata           Json              @default("{}")
+  simulated          Boolean           @default(false)
+  createdAt          DateTime          @default(now())
+
+  @@index([paymentId])
+  @@index([eventType])
+}
+
+model RetryRecord {
+  id              String    @id @default(uuid())
+  paymentId       String
+  payment         Payment   @relation(fields: [paymentId], references: [id])
+  attemptNumber   Int
+  providerOrderId String
+  status          String
+  startedAt       DateTime  @default(now())
+  resolvedAt      DateTime?
+  failureReason   String?
+
+  @@index([paymentId])
+}
+
+model StateHistory {
+  id          String       @id @default(uuid())
+  paymentId   String
+  payment     Payment      @relation(fields: [paymentId], references: [id])
+  fromState   PaymentState
+  toState     PaymentState
+  triggeredBy String
+  evidenceRef String?
+  note        String?
+  createdAt   DateTime     @default(now())
+
+  @@index([paymentId])
+}
+
+model IdempotencyKey {
+  key         String   @id
+  responseBody Json
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+}
+
+model DuplicateWebhookLog {
+  id          String   @id @default(uuid())
+  eventId     String   @unique
+  source      String
+  receivedAt  DateTime @default(now())
+}

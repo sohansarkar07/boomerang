@@ -1,0 +1,38 @@
+{
+    "name": "boomerang",
+    "private": true,
+    "version": "0.1.0",
+    "description": "Cross-border payment protection and intelligent payment recovery infrastructure",
+    "packageManager": "pnpm@12.16.1",
+    "engines": {
+        "node": ">=18.0.0"
+    },
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ],
+    "scripts": {
+        "dev": "pnpm --parallel --filter './apps/*' dev",
+        "build": "pnpm --filter './packages/*' build && pnpm --filter './apps/*' build",
+        "test": "pnpm --recursive test",
+        "lint": "pnpm --recursive lint",
+        "typecheck": "pnpm --recursive typecheck",
+        "db:generate": "pnpm --filter api prisma generate",
+        "db:migrate": "pnpm --filter api prisma migrate dev",
+        "db:studio": "pnpm --filter api prisma studio"
+    },
+    "pnpm": {
+        "onlyBuiltDependencies": [
+            "@prisma/client",
+            "@prisma/engines",
+            "esbuild",
+            "prisma"
+        ]
+    },
+    "devDependencies": {
+        "prisma": "5.17.0"
+    },
+    "dependencies": {
+        "@prisma/client": "5.17.0"
+    }
+}

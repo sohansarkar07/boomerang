@@ -1,0 +1,119 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans;
+    min-height: 100vh;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border-strong rounded-full;
+  }
+
+  /* Focus rings — accessible but not garish */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ink ring-offset-2 ring-offset-canvas rounded;
+  }
+}
+
+@layer components {
+  /* ── Card ── */
+  .card {
+    @apply bg-surface rounded-card shadow-card;
+  }
+  .card-raised {
+    @apply bg-surface rounded-card shadow-card-raised;
+  }
+
+  /* ── Buttons — from reference images ── */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 bg-ink text-white
+           rounded-pill text-sm font-medium
+           hover:bg-ink/90 active:scale-[0.98]
+           transition-all duration-150 cursor-pointer
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 bg-transparent
+           border border-border-strong text-ink rounded-pill
+           text-sm font-medium
+           hover:bg-surface-raised active:scale-[0.98]
+           transition-all duration-150 cursor-pointer
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-ink-secondary
+           rounded-button text-sm font-medium
+           hover:bg-surface hover:text-ink
+           transition-all duration-150 cursor-pointer;
+  }
+
+  /* ── Input ── */
+  .input {
+    @apply w-full px-4 py-3 bg-surface border border-border
+           rounded-button text-sm text-ink placeholder-ink-muted
+           focus:outline-none focus:ring-1 focus:ring-border-strong
+           transition-colors duration-150;
+  }
+
+  /* ── Badge ── */
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full
+           text-xs font-medium;
+  }
+  .badge-success  { @apply badge bg-success-bg text-success; }
+  .badge-danger   { @apply badge bg-danger-bg text-danger; }
+  .badge-warning  { @apply badge bg-warning-bg text-warning; }
+  .badge-info     { @apply badge bg-info-bg text-info; }
+  .badge-neutral  { @apply badge bg-accent-soft text-ink-secondary; }
+
+  /* ── Section label (small caps pill — from reference image) ── */
+  .section-label {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 bg-surface
+           border border-border rounded-full text-xs font-medium
+           text-ink-secondary tracking-wide uppercase shadow-card;
+  }
+
+  /* ── Mono amount display ── */
+  .amount-display {
+    @apply font-mono tabular-nums;
+  }
+
+  /* ── Divider ── */
+  .divider { @apply border-t border-border my-4; }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+
+  /* Simulated badge — always visible on demo data */
+  .simulated-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 bg-warning-bg
+           text-warning border border-warning/20 rounded-full
+           text-xs font-medium;
+  }
+}

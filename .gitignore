@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+*.env
+target/
+.DS_Store
+*.log
+prisma/migrations/
+.turbo/
+coverage/
+.nyc_output/
+*.wasm
+*.optimized.wasm

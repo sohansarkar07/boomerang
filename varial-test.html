@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Varial SDK Test</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f4f2;
+      padding: 2rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .card {
+      background: white;
+      border: 1px solid #e0e0de;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    p {
+      color: #666;
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+    }
+    button {
+      background: #18181b;
+      color: white;
+      border: none;
+      border-radius: 24px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 0.875rem;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    button:hover {
+      background: #3f3f46;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    pre {
+      background: #f8f8f6;
+      border: 1px solid #e0e0de;
+      border-radius: 8px;
+      padding: 1rem;
+      font-size: 0.75rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .status {
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+    }
+    .status.info { background: #dbeafe; color: #1e40af; }
+    .status.success { background: #dcfce7; color: #166534; }
+    .status.error { background: #fee2e2; color: #991b1b; }
+    .label {
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #666;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Varial SDK Test</h1>
+  <p>Minimal test page to debug Varial wallet connection outside React context.</p>
+  
+  <div id="extensionStatus" class="status info">
+    Extension check: pending…
+  </div>
+
+  <button id="btnCheckInstalled">1. Check if extension is installed</button>
+  <button id="btnIsConnected">2. Check if app is authorized (isAllowed)</button>
+  <button id="btnRequestAccess">3. Request access (authorize + get public key)</button>
+  <button id="btnGetNetwork">4. Get network details</button>
+  <button id="btnDisconnect">5. Disconnect (revoke authorization)</button>
+  
+  <div class="label">Console Output</div>
+  <pre id="output">Click a button above to run a test…</pre>
+</div>
+
+<script type="module">
+  import {
+    isConnected,
+    isAllowed,
+    requestAccess,
+    getPublicKey,
+    getNetworkDetails,
+    disconnect,
+  } from 'https://unpkg.com/@stellar/varial-sdk@7.0.0/build/index.min.js';
+
+  const output = document.getElementById('output');
+  const extensionStatus = document.getElementById('extensionStatus');
+
+  function log(message, data = null) {
+    console.log(message, data);
+    let text = `[${new Date().toLocaleTimeString()}] ${message}`;
+    if (data !== null) {
+      text += '\n' + JSON.stringify(data, null, 2);
+    }
+    output.textContent = text + '\n\n' + output.textContent;
+  }
+
+  function updateExtensionStatus(message, type = 'info') {
+    extensionStatus.textContent = message;
+    extensionStatus.className = `status ${type}`;
+  }
+
+  // Check if window.freighter exists (legacy compatibility check)
+  if (typeof window !== 'undefined' && window.freighter) {
+    updateExtensionStatus('✓ window.freighter detected — Varial is installed', 'success');
+    log('Extension check: window.freighter exists');
+  } else {
+    updateExtensionStatus('⚠ window.freighter not found — checking via SDK…', 'info');
+    log('Extension check: window.freighter is undefined, will use SDK isConnected()');
+  }
+
+  document.getElementById('btnCheckInstalled').addEventListener('click', async () => {
+    log('Step 1: Checking if Varial extension is installed via isConnected()…');
+    try {
+      const result = await isConnected();
+      log('isConnected() result:', result);
+      
+      if (result.error) {
+        updateExtensionStatus(`✗ Extension error: ${result.error.message}`, 'error');
+        return;
+      }
+      
+      if (result.isConnected === true) {
+        updateExtensionStatus('✓ Varial extension is installed', 'success');
+        
+        // Now check authorization status
+        log('Checking if app is authorized via isAllowed()…');
+        const allowedResult = await isAllowed();
+        log('isAllowed() result:', allowedResult);
+        
+        if (allowedResult.isAllowed) {
+          log('✓ App is already on the Allow List');
+          
+          // Try to get public key
+          const pkResult = await getPublicKey();
+          log('getPublicKey() result:', pkResult);
+          if (pkResult.publicKey) {
+            updateExtensionStatus(`✓ Already authorized: ${pkResult.publicKey.slice(0, 8)}…`, 'success');
+          }
+        } else {
+          log('App not authorized yet — user needs to call requestAccess()');
+        }
+      } else {
+        updateExtensionStatus('✗ Varial extension is NOT installed', 'error');
+      }
+    } catch (err) {
+      log('isConnected() threw an error:', err);
+      updateExtensionStatus('✗ Extension check failed', 'error');
+    }
+  });
+
+  document.getElementById('btnIsConnected').addEventListener('click', async () => {
+    log('Calling isAllowed() to check authorization status…');
+    try {
+      const result = await isAllowed();
+      log('isAllowed() returned:', result);
+      
+      if (result.isAllowed) {
+        updateExtensionStatus('✓ App is on the Allow List (user has authorized this app)', 'success');
+        
+        // Get the public key
+        const pkResult = await getPublicKey();
+        if (pkResult.publicKey) {
+          log('Public key:', pkResult.publicKey);
+        }
+      } else if (result.error) {
+        updateExtensionStatus(`✗ Error: ${result.error.message}`, 'error');
+      } else {
+        updateExtensionStatus('App not authorized — call requestAccess() to prompt user', 'info');
+      }
+    } catch (err) {
+      log('isAllowed() error:', err);
+      updateExtensionStatus('✗ isAllowed() failed', 'error');
+    }
+  });
+
+  document.getElementById('btnRequestAccess').addEventListener('click', async () => {
+    log('Calling requestAccess() — this will open Varial popup if not already authorized…');
+    try {
+      const result = await requestAccess();
+      log('requestAccess() returned:', result);
+      
+      if (result.error) {
+        if (result.error.message === 'The user rejected this request.') {
+          updateExtensionStatus('✗ User rejected connection in Varial', 'error');
+        } else {
+          updateExtensionStatus(`✗ Error: ${result.error.message}`, 'error');
+        }
+        return;
+      }
+      
+      if (!result.address || result.address.trim() === '') {
+        updateExtensionStatus('✗ No address returned — extension may be locked or no account selected', 'error');
+        log('WARNING: requestAccess() returned empty address');
+        return;
+      }
+      
+      updateExtensionStatus(`✓ Authorized & connected: ${result.address.slice(0, 8)}…${result.address.slice(-6)}`, 'success');
+    } catch (err) {
+      log('requestAccess() error:', err);
+      updateExtensionStatus('✗ requestAccess() failed', 'error');
+    }
+  });
+
+  document.getElementById('btnGetNetwork').addEventListener('click', async () => {
+    log('Calling getNetworkDetails()…');
+    try {
+      const result = await getNetworkDetails();
+      log('getNetworkDetails() returned:', result);
+      
+      if (result.error) {
+        updateExtensionStatus(`✗ Network error: ${result.error.message}`, 'error');
+        return;
+      }
+      
+      updateExtensionStatus(
+        `✓ Network: ${result.network}, Passphrase: ${result.networkPassphrase.slice(0, 25)}…`,
+        'success'
+      );
+    } catch (err) {
+      log('getNetworkDetails() error:', err);
+      updateExtensionStatus('✗ getNetworkDetails() failed', 'error');
+    }
+  });
+
+  document.getElementById('btnDisconnect').addEventListener('click', async () => {
+    log('Calling disconnect() to revoke app authorization…');
+    try {
+      const result = await disconnect();
+      log('disconnect() result:', result);
+      
+      if (result.error) {
+        updateExtensionStatus(`⚠ Disconnect completed with note: ${result.error.message}`, 'info');
+      } else {
+        updateExtensionStatus('✓ Disconnected — app removed from Allow List', 'success');
+      }
+    } catch (err) {
+      log('disconnect() error:', err);
+      updateExtensionStatus('✗ disconnect() failed', 'error');
+    }
+  });
+
+  // Run initial check on page load
+  setTimeout(async () => {
+    log('=== Automatic checks on page load ===');
+    try {
+      const connectedResult = await isConnected();
+      log('1. isConnected():', connectedResult);
+      
+      if (connectedResult.isConnected) {
+        const allowedResult = await isAllowed();
+        log('2. isAllowed():', allowedResult);
+        
+        if (allowedResult.isAllowed) {
+          const pkResult = await getPublicKey();
+          log('3. getPublicKey():', pkResult);
+          
+          if (pkResult.publicKey) {
+            updateExtensionStatus(
+              `✓ Already connected: ${pkResult.publicKey.slice(0, 8)}…${pkResult.publicKey.slice(-6)}`,
+              'success'
+            );
+          }
+        }
+      }
+    } catch (err) {
+      log('Initial check error:', err);
+    }
+  }, 500);
+</script>
+
+</body>
+</html>

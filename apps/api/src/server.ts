@@ -1,0 +1,67 @@
+import { config } from 'dotenv';
+import { resolve } from 'path';
+
+// Load .env from project root (two levels up from this file)
+config({ path: resolve(__dirname, '../../../.env') });
+
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import { paymentsRouter } from './routes/payments';
+import { analyticsRouter } from './routes/analytics';
+import { passportsRouter } from './routes/passports';
+import { institutionalRouter } from './routes/institutional';
+import { requestIdMiddleware } from './middleware/request-id';
+import { errorHandler } from './middleware/error-handler';
+import { startVerificationPoller } from './services/verification-poller';
+
+const app = express();
+const PORT = process.env.API_PORT ?? 3001;
+
+// Security
+app.use(helmet());
+app.use(cors({
+  origin: process.env.FRONTEND_URL ?? 'http://localhost:5173',
+  credentials: true,
+}));
+
+// Rate limiting
+app.use('/api', rateLimit({
+  windowMs: 60_000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+}));
+
+// Body parsing
+app.use(express.json({ limit: '1mb' }));
+
+// Request tracking
+app.use(requestIdMiddleware);
+
+// Health check
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Routes
+app.use('/api/payments', paymentsRouter);
+app.use('/api/analytics', analyticsRouter);
+app.use('/api/passports', passportsRouter);
+app.use('/api/institutional', institutionalRouter);
+
+// Error handler (must be last)
+app.use(errorHandler);
+
+app.listen(PORT, () => {
+  console.log(`[boomerang-api] Listening on port ${PORT}`);
+  console.log(`[boomerang-api] Gaian: ${process.env.GAIAN_USE_LIVE === 'true' ? 'LIVE' : 'SIMULATED'}`);
+  console.log(`[boomerang-api] Reflector: ${process.env.REFLECTOR_ENABLED === 'true' ? 'ENABLED' : 'DISABLED'}`);
+  console.log(`[boomerang-api] Contract: ${process.env.ESCROW_CONTRACT_ID || 'NOT DEPLOYED'}`);
+
+  // Start background verification poller
+  startVerificationPoller();
+});
+
+export default app;

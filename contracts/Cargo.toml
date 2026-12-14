@@ -1,0 +1,8 @@
+[workspace]
+members = ["escrow"]
+resolver = "2"
+
+# Pin ed25519-dalek to 2.x — soroban-env-host testutils are incompatible
+# with the ed25519-dalek 3.x API change to require Sized on CryptoRng.
+[workspace.dependencies]
+ed25519-dalek = "=2.1.1"
