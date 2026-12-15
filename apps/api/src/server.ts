@@ -12,9 +12,12 @@ import { paymentsRouter } from './routes/payments';
 import { analyticsRouter } from './routes/analytics';
 import { passportsRouter } from './routes/passports';
 import { institutionalRouter } from './routes/institutional';
+import { mpcWalletsRouter } from './routes/mpc-wallets';
+import { webhooksRouter } from './routes/webhooks';
 import { requestIdMiddleware } from './middleware/request-id';
 import { errorHandler } from './middleware/error-handler';
 import { startVerificationPoller } from './services/verification-poller';
+import { startMpcApprovalPoller } from './services/mpc-approval-poller';
 
 const app = express();
 const PORT = process.env.API_PORT ?? 3001;
@@ -50,6 +53,8 @@ app.use('/api/payments', paymentsRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/passports', passportsRouter);
 app.use('/api/institutional', institutionalRouter);
+app.use('/api/mpc-wallets', mpcWalletsRouter);
+app.use('/api/webhooks', webhooksRouter);
 
 // Error handler (must be last)
 app.use(errorHandler);
@@ -58,10 +63,15 @@ app.listen(PORT, () => {
   console.log(`[boomerang-api] Listening on port ${PORT}`);
   console.log(`[boomerang-api] Gaian: ${process.env.GAIAN_USE_LIVE === 'true' ? 'LIVE' : 'SIMULATED'}`);
   console.log(`[boomerang-api] Reflector: ${process.env.REFLECTOR_ENABLED === 'true' ? 'ENABLED' : 'DISABLED'}`);
+  console.log(`[boomerang-api] Fystack: ${process.env.FYSTACK_ENABLED === 'true' ? 'ENABLED' : 'DISABLED'}`);
   console.log(`[boomerang-api] Contract: ${process.env.ESCROW_CONTRACT_ID || 'NOT DEPLOYED'}`);
 
-  // Start background verification poller
+  // Start background services
   startVerificationPoller();
+  
+  if (process.env.FYSTACK_ENABLED === 'true') {
+    startMpcApprovalPoller();
+  }
 });
 
 export default app;

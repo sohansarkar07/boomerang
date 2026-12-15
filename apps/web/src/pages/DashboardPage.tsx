@@ -118,6 +118,10 @@ export function DashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
+          <div className="section-label mb-2 w-fit">
+            <span className="w-1.5 h-1.5 rounded-full bg-success" />
+            Live data from PostgreSQL & Stellar
+          </div>
           <p className="text-xs text-ink-muted mb-0.5 font-mono">
             {wallet.publicKey}
           </p>

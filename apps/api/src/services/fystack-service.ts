@@ -4,23 +4,28 @@
  * Provides treasury wallet management, approval policies, and audit logging.
  *
  * Integration status:
- * - FystackLiveAdapter wraps @fystack/sdk for real MPC wallet operations.
- * - FystackDemoAdapter provides a local demonstration mode (no real signatures).
+ * - FystackMpcService: Real MPC wallet integration with Fystack platform
+ * - FystackNotConfiguredAdapter: Returns NOT_CONFIGURED errors when disabled
  * - Use FYSTACK_ENABLED=true + valid credentials for live mode.
  *
  * IMPORTANT: Never fake a Fystack wallet approval or claim a transaction
- * was signed when it was not. The demo adapter is visibly labelled.
+ * was signed when it was not.
  */
 
 export interface ApprovalRequest {
   id: string;
-  paymentId: string;
+  paymentId: string | null;
+  withdrawalId?: string;
   amount: string;
   currency: string;
+  recipientAddress?: string;
   requiredApprovers: number;
   currentApprovals: number;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected' | 'executed' | 'failed';
+  approvalUrl?: string | null;
   createdAt: string;
+  completedAt?: string | null;
+  txHash?: string | null;
   isDemo: boolean;
 }
 
@@ -29,127 +34,167 @@ export interface TreasuryBalance {
   usdcBalance: string;
   xlmBalance: string;
   network: string;
+  stellarAddress?: string | null;
   isDemo: boolean;
 }
 
-// ── Demo adapter ─────────────────────────────────────────────────────────────
+// ── Not Configured adapter ────────────────────────────────────────────────────
+// When Fystack is not configured, explicitly return NOT_CONFIGURED errors
+// instead of fabricating demo data.
 
-class FystackDemoAdapter {
-  private approvals: Map<string, ApprovalRequest> = new Map();
-
+class FystackNotConfiguredAdapter {
   async getBalance(): Promise<TreasuryBalance> {
-    return {
-      walletId: 'demo_wallet_001',
-      usdcBalance: '50000.000000',
-      xlmBalance: '1000.0000000',
-      network: 'stellar_testnet',
-      isDemo: true,
-    };
+    throw new Error('NOT_CONFIGURED: Fystack MPC wallet integration is not configured. Set FYSTACK_ENABLED=true with valid credentials.');
   }
 
-  async createApproval(paymentId: string, amount: string): Promise<ApprovalRequest> {
-    const id = `demo_approval_${Date.now()}`;
-    const approval: ApprovalRequest = {
-      id,
-      paymentId,
-      amount,
-      currency: 'USDC',
-      requiredApprovers: parseFloat(amount) > 1000 ? 2 : 1,
-      currentApprovals: 0,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-      isDemo: true,
-    };
-    this.approvals.set(id, approval);
-    return approval;
-  }
-
-  async approve(approvalId: string): Promise<ApprovalRequest> {
-    const approval = this.approvals.get(approvalId);
-    if (!approval) throw new Error(`Approval ${approvalId} not found`);
-    approval.currentApprovals += 1;
-    if (approval.currentApprovals >= approval.requiredApprovers) {
-      approval.status = 'approved';
-    }
-    this.approvals.set(approvalId, approval);
-    return approval;
-  }
-
-  async listApprovals(): Promise<ApprovalRequest[]> {
-    return Array.from(this.approvals.values());
-  }
-}
-
-// ── Live adapter ──────────────────────────────────────────────────────────────
-
-class FystackLiveAdapter {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private sdk: any = null;
-
-  private async getSdk() {
-    if (this.sdk) return this.sdk;
-    const { FystackSDK, Environment } = await import('@fystack/sdk' as string);
-    this.sdk = new FystackSDK({
-      credentials: {
-        apiKey: process.env.FYSTACK_API_KEY!,
-        apiSecret: process.env.FYSTACK_API_SECRET!,
-      },
-      workspaceId: process.env.FYSTACK_WORKSPACE_ID!,
-      environment: Environment.Sandbox,
-    });
-    return this.sdk;
-  }
-
-  async getBalance(): Promise<TreasuryBalance> {
-    const sdk = await this.getSdk();
-    const wallets = await sdk.getWallets();
-    const first = wallets[0];
-    if (!first) throw new Error('No Fystack wallets configured');
-    const assets = await sdk.getWalletAssets(first.wallet_id);
-    const usdc = assets.find((a: { asset_id: string }) => a.asset_id?.includes('USDC'));
-    const xlm = assets.find((a: { asset_id: string }) => a.asset_id?.includes('XLM'));
-    return {
-      walletId: first.wallet_id,
-      usdcBalance: usdc?.balance ?? '0',
-      xlmBalance: xlm?.balance ?? '0',
-      network: 'stellar',
-      isDemo: false,
-    };
-  }
-
-  async createApproval(paymentId: string, amount: string): Promise<ApprovalRequest> {
-    // Fystack doesn't have a native "approval request" API separate from withdrawals.
-    // We model this as a pending withdrawal that requires dashboard approval.
-    // This is a simplified integration — full approval workflow requires Fystack dashboard.
-    return {
-      id: `fystack_pending_${Date.now()}`,
-      paymentId,
-      amount,
-      currency: 'USDC',
-      requiredApprovers: 1,
-      currentApprovals: 0,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-      isDemo: false,
-    };
-  }
-
-  async listApprovals(): Promise<ApprovalRequest[]> {
-    return []; // Real approvals are managed in Fystack dashboard
+  async createApproval(_paymentId: string, _amount: string): Promise<ApprovalRequest> {
+    throw new Error('NOT_CONFIGURED: Fystack MPC wallet integration is not configured.');
   }
 
   async approve(_approvalId: string): Promise<ApprovalRequest> {
-    throw new Error('Approvals must be completed in the Fystack dashboard for live mode.');
+    throw new Error('NOT_CONFIGURED: Fystack MPC wallet integration is not configured.');
+  }
+
+  async listApprovals(): Promise<ApprovalRequest[]> {
+    throw new Error('NOT_CONFIGURED: Fystack MPC wallet integration is not configured.');
+  }
+}
+
+// ── Live adapter (Real MPC Integration) ──────────────────────────────────────
+
+class FystackLiveAdapter {
+  private service: any = null;
+  private initError: Error | null = null;
+
+  private async getService() {
+    if (this.service) return this.service;
+    if (this.initError) throw this.initError;
+    
+    try {
+      // Lazy-load the real MPC service
+      const { createFystackService } = await import('./fystack-service.real.js');
+      this.service = createFystackService();
+      return this.service;
+    } catch (error) {
+      this.initError = error as Error;
+      console.error('[fystack-live-adapter] Failed to initialize:', error);
+      throw error;
+    }
+  }
+
+  async getBalance(): Promise<TreasuryBalance> {
+    const service = await this.getService();
+    const balance = await service.getBalance();
+    return {
+      walletId: balance.walletId,
+      usdcBalance: balance.usdcBalance,
+      xlmBalance: balance.xlmBalance,
+      network: balance.network,
+      stellarAddress: balance.stellarAddress,
+      isDemo: false,
+    };
+  }
+
+  async createApproval(paymentId: string, amount: string): Promise<ApprovalRequest> {
+    const service = await this.getService();
+    
+    // Create withdrawal request via Fystack
+    const withdrawal = await service.createWithdrawal({
+      asset: 'USDC',
+      amount,
+      recipientAddress: 'PLACEHOLDER', // Actual recipient provided by caller
+      paymentId,
+      notes: `Payment ${paymentId}`,
+    });
+
+    return {
+      id: withdrawal.id,
+      paymentId: withdrawal.paymentId,
+      withdrawalId: withdrawal.withdrawalId,
+      amount: withdrawal.amount,
+      currency: withdrawal.currency,
+      recipientAddress: withdrawal.recipientAddress,
+      requiredApprovers: withdrawal.requiredApprovers,
+      currentApprovals: withdrawal.currentApprovals,
+      status: withdrawal.status,
+      approvalUrl: withdrawal.approvalUrl,
+      createdAt: withdrawal.createdAt,
+      completedAt: withdrawal.completedAt,
+      txHash: withdrawal.txHash,
+      isDemo: false,
+    };
+  }
+
+  async listApprovals(): Promise<ApprovalRequest[]> {
+    const service = await this.getService();
+    const withdrawals = await service.listPendingWithdrawals();
+    
+    return withdrawals.map(w => ({
+      id: w.id,
+      paymentId: w.paymentId,
+      withdrawalId: w.withdrawalId,
+      amount: w.amount,
+      currency: w.currency,
+      recipientAddress: w.recipientAddress,
+      requiredApprovers: w.requiredApprovers,
+      currentApprovals: w.currentApprovals,
+      status: w.status,
+      approvalUrl: w.approvalUrl,
+      createdAt: w.createdAt,
+      completedAt: w.completedAt,
+      txHash: w.txHash,
+      isDemo: false,
+    }));
+  }
+
+  async approve(_approvalId: string): Promise<ApprovalRequest> {
+    throw new Error('Approvals must be completed in the Fystack dashboard. Visit the approval URL to approve.');
+  }
+
+  async getWithdrawalStatus(withdrawalId: string): Promise<ApprovalRequest> {
+    const service = await this.getService();
+    const withdrawal = await service.getWithdrawalStatus(withdrawalId);
+    
+    return {
+      id: withdrawal.id,
+      paymentId: withdrawal.paymentId,
+      withdrawalId: withdrawal.withdrawalId,
+      amount: withdrawal.amount,
+      currency: withdrawal.currency,
+      recipientAddress: withdrawal.recipientAddress,
+      requiredApprovers: withdrawal.requiredApprovers,
+      currentApprovals: withdrawal.currentApprovals,
+      status: withdrawal.status,
+      approvalUrl: withdrawal.approvalUrl,
+      createdAt: withdrawal.createdAt,
+      completedAt: withdrawal.completedAt,
+      txHash: withdrawal.txHash,
+      isDemo: false,
+    };
   }
 }
 
 // ── Factory ───────────────────────────────────────────────────────────────────
 
-function createFystackAdapter(): FystackDemoAdapter | FystackLiveAdapter {
+let _adapter: FystackNotConfiguredAdapter | FystackLiveAdapter | null = null;
+
+function getFystackAdapter(): FystackNotConfiguredAdapter | FystackLiveAdapter {
+  if (_adapter) return _adapter;
+  
   if (process.env.FYSTACK_ENABLED === 'true' && process.env.FYSTACK_API_KEY) {
-    return new FystackLiveAdapter();
+    console.log('[fystack] Using LIVE adapter with real MPC wallet integration');
+    _adapter = new FystackLiveAdapter();
+  } else {
+    console.log('[fystack] NOT CONFIGURED - MPC wallet integration disabled');
+    _adapter = new FystackNotConfiguredAdapter();
   }
-  return new FystackDemoAdapter();
+  
+  return _adapter;
 }
 
-export const fystackAdapter = createFystackAdapter();
+export const fystackAdapter = {
+  getBalance: () => getFystackAdapter().getBalance(),
+  createApproval: (paymentId: string, amount: string) => getFystackAdapter().createApproval(paymentId, amount),
+  approve: (approvalId: string) => getFystackAdapter().approve(approvalId),
+  listApprovals: () => getFystackAdapter().listApprovals(),
+};

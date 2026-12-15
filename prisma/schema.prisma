@@ -95,6 +95,12 @@ model Payment {
   evidenceHash            String?
   stellarEvidenceTxHash   String?
 
+  // MPC Wallet Integration (optional - only for institutional payments)
+  mpcWalletId             String?
+  mpcWithdrawalId         String?
+  mpcApprovalStatus       String?
+  mpcTreasuryPaid         Boolean      @default(false)
+
   // Simulation flag
   isSimulated             Boolean      @default(false)
 
@@ -104,10 +110,13 @@ model Payment {
   timeline                TimelineEvent[]
   retryRecords            RetryRecord[]
   stateHistory            StateHistory[]
+  mpcWithdrawal           MpcWithdrawal? @relation("MpcWithdrawalPayments")
 
   @@index([payerWalletAddress])
   @@index([state])
   @@index([providerOrderId])
+  @@index([mpcWalletId])
+  @@index([mpcWithdrawalId])
 }
 
 model TimelineEvent {
@@ -169,4 +178,55 @@ model DuplicateWebhookLog {
   eventId     String   @unique
   source      String
   receivedAt  DateTime @default(now())
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// MPC Wallet Integration (Fystack)
+// ══════════════════════════════════════════════════════════════════════════════
+
+model MpcWallet {
+  id                  String          @id @default(uuid())
+  fystackWalletId     String          @unique
+  name                String
+  stellarPublicKey    String?
+  walletType          String          @default("MPC")  // MPC | Hyper
+  walletPurpose       String          @default("General")
+  status              String          @default("pending")  // pending | success | error | active
+  network             String          @default("stellar-testnet")
+  isActive            Boolean         @default(true)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  withdrawals         MpcWithdrawal[]
+
+  @@index([fystackWalletId])
+  @@index([status])
+  @@index([stellarPublicKey])
+}
+
+model MpcWithdrawal {
+  id                  String    @id @default(uuid())
+  fystackWithdrawalId String    @unique
+  mpcWalletId         String
+  mpcWallet           MpcWallet @relation(fields: [mpcWalletId], references: [id])
+  paymentId           String?   @unique
+  payment             Payment?  @relation("MpcWithdrawalPayments", fields: [paymentId], references: [id])
+  amount              Decimal   @db.Decimal(18, 6)
+  asset               String    // 'USDC' | 'XLM' | etc
+  network             String    // 'stellar-testnet' | 'stellar-mainnet'
+  recipientAddress    String
+  status              String    @default("PENDING_APPROVAL")  // PENDING_APPROVAL | PENDING | EXECUTED | SUCCESS | FAILED | CANCELLED
+  approvalUrl         String?
+  txHash              String?
+  errorReason         String?
+  notes               String?
+  autoApproved        Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  completedAt         DateTime?
+
+  @@index([fystackWithdrawalId])
+  @@index([mpcWalletId])
+  @@index([paymentId])
+  @@index([status])
 }

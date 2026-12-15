@@ -36,6 +36,10 @@ export function AnalyticsPage() {
   return (
     <div className="max-w-4xl mx-auto px-6 py-8 animate-fade-in">
       <div className="mb-8">
+        <div className="section-label mb-4 w-fit">
+          <span className="w-1.5 h-1.5 rounded-full bg-success" />
+          Live data from PostgreSQL
+        </div>
         <h1 className="text-2xl font-bold tracking-tight mb-1">Analytics</h1>
         <p className="text-sm text-ink-secondary">
           Provider reliability metrics — calculated from actual stored records.

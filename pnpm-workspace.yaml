@@ -6,5 +6,8 @@ allowBuilds:
   '@prisma/client': true
   '@prisma/client,@prisma/engines,esbuild,prisma': true
   '@prisma/engines': true
+  bigint-buffer: true
+  bufferutil: true
   esbuild: true
   prisma: true
+  utf-8-validate: true

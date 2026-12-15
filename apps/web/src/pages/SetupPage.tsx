@@ -97,6 +97,10 @@ export function SetupPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-12">
+      <div className="section-label mb-4 w-fit">
+        <span className="w-1.5 h-1.5 rounded-full bg-success" />
+        Live transactions on Stellar Testnet
+      </div>
       <h1 className="text-3xl font-bold mb-2">Testnet Setup</h1>
       <p className="text-ink-secondary mb-8">
         Set up your wallet for the Stellar testnet and add USDC trustline.

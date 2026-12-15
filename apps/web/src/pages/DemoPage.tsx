@@ -1,7 +1,7 @@
 /**
- * Demo / Adversarial Scenario Simulator
+ * Recovery Test Lab
  *
- * Shows judges all 8 recovery scenarios with deterministic outcomes.
+ * Educational simulator showing all 8 recovery scenarios with deterministic outcomes.
  * Every scenario is visibly labelled SIMULATED.
  * Never mixed with live provider results.
  */
@@ -160,7 +160,7 @@ export function DemoPage() {
           All scenarios simulated
         </div>
         <h1 className="text-2xl font-bold tracking-tight mb-2">
-          Adversarial Recovery Scenarios
+          Recovery Test Lab
         </h1>
         <p className="text-sm text-ink-secondary">
           Eight deterministic scenarios showing how Boomerang handles every payment
