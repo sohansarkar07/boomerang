@@ -46,7 +46,7 @@ comprehensive-test.js
 *.ps1
 
 # API (if deploying separately)
-apps/api/
+# Don't exclude apps/api - causes lockfile issues
 
 # Documentation files
 API_SERVER_STARTED.md
