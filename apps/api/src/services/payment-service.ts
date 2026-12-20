@@ -73,6 +73,23 @@ export class PaymentService {
     const id = randomUUID();
     const qrHash = hashQr(params.qrString);
 
+    // Check if payment already exists with this quoteId
+    const existingPayment = await prisma.payment.findUnique({
+      where: { quoteId: params.quoteId }
+    });
+
+    // If payment exists and is still in CREATED or QUOTED state, return it
+    if (existingPayment && (existingPayment.state === 'CREATED' || existingPayment.state === 'QUOTED')) {
+      return existingPayment;
+    }
+
+    // If payment exists but in another state, delete it and create new
+    if (existingPayment) {
+      await prisma.payment.delete({
+        where: { id: existingPayment.id }
+      });
+    }
+
     const payment = await prisma.payment.create({
       data: {
         id,
