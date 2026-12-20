@@ -36,7 +36,7 @@ async function request<T>(
   }
 
   try {
-    const res = await fetch(`${BASE}${path}`, {
+    const res = await fetch(`${BASE}/api${path}`, {
       ...fetchOptions,
       headers,
       credentials: 'include',

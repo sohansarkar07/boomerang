@@ -74,7 +74,7 @@ async function apiRequest<T>(
   }
 
   try {
-    const response = await fetch(`${API_BASE}${path}`, {
+    const response = await fetch(`${API_BASE}/api${path}`, {
       ...options,
       headers,
       credentials: 'include',
