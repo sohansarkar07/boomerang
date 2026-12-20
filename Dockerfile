@@ -21,10 +21,6 @@ RUN pnpm install --frozen-lockfile
 # Generate Prisma client
 RUN pnpm exec prisma generate --schema=./prisma/schema.prisma
 
-# Build the API
-WORKDIR /app/apps/api
-RUN pnpm run build
-
 # Production stage
 FROM node:20-alpine
 
@@ -44,5 +40,5 @@ WORKDIR /app/apps/api
 # Expose port
 EXPOSE 3001
 
-# Run migrations and start
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=../../prisma/schema.prisma && node dist/server.js"]
+# Run migrations and start with tsx (runs TypeScript directly)
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=../../prisma/schema.prisma && pnpm exec tsx src/server.ts"]
