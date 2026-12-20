@@ -1,8 +1,8 @@
-# Build stage
-FROM node:20-alpine AS builder
+# Production stage - single stage to avoid copy issues
+FROM node:20-alpine
 
-# Install build dependencies including OpenSSL
-RUN apk add --no-cache python3 make g++ openssl-dev
+# Install all dependencies including build tools and OpenSSL
+RUN apk add --no-cache python3 make g++ openssl openssl-dev
 
 # Install pnpm
 RUN npm install -g pnpm@12.16.1
@@ -21,24 +21,11 @@ RUN pnpm install --frozen-lockfile
 # Generate Prisma client
 RUN pnpm exec prisma generate --schema=./prisma/schema.prisma
 
-# Production stage
-FROM node:20-alpine
-
-# Install runtime dependencies
-RUN apk add --no-cache openssl
-
-# Install pnpm
-RUN npm install -g pnpm@12.16.1
-
-WORKDIR /app
-
-# Copy built application
-COPY --from=builder /app ./
-
+# Set working directory to API
 WORKDIR /app/apps/api
 
 # Expose port
 EXPOSE 3001
 
-# Generate Prisma client, run migrations, and start server
-CMD ["sh", "-c", "cd /app && pnpm exec prisma generate --schema=./prisma/schema.prisma && cd /app/apps/api && pnpm exec prisma migrate deploy --schema=../../prisma/schema.prisma && pnpm exec tsx src/server.ts"]
+# Run migrations and start server
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=../../prisma/schema.prisma && pnpm exec tsx src/server.ts"]
