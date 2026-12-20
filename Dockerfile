@@ -10,13 +10,13 @@ WORKDIR /app
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
 COPY packages ./packages
 COPY apps/api ./apps/api
+COPY prisma ./prisma
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile
 
 # Generate Prisma client
-WORKDIR /app/apps/api
-RUN pnpm exec prisma generate
+RUN pnpm exec prisma generate --schema=./prisma/schema.prisma
 
 # Production stage
 FROM node:20-alpine
@@ -35,4 +35,4 @@ WORKDIR /app/apps/api
 EXPOSE 3001
 
 # Run migrations and start
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy && pnpm start"]
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=../../prisma/schema.prisma && pnpm start"]
