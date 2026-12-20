@@ -4,12 +4,107 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Authentication & Authorization
+// ══════════════════════════════════════════════════════════════════════════════
+
+enum OrganizationMemberRole {
+  ADMIN
+  OPERATOR
+  APPROVER
+  VIEWER
+}
+
+enum OrganizationMemberStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships  OrganizationMember[]
+  sessions     Session[]
+  auditLogs    AuditLog[]
+
+  @@index([email])
+}
+
+model Session {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String    @unique
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([token])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members    OrganizationMember[]
+  mpcWallets MpcWallet[]
+  auditLogs  AuditLog[]
+
+  @@index([name])
+}
+
+model OrganizationMember {
+  id             String                     @id @default(uuid())
+  organizationId String
+  organization   Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           OrganizationMemberRole
+  status         OrganizationMemberStatus   @default(ACTIVE)
+  invitedBy      String?
+  joinedAt       DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+
+  @@unique([organizationId, userId])
+  @@index([organizationId])
+  @@index([userId])
+  @@index([status])
+}
+
+model AuditLog {
+  id             String        @id @default(uuid())
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action         String
+  resourceType   String
+  resourceId     String?
+  metadata       Json          @default("{}")
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime      @default(now())
+
+  @@index([organizationId])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
 }
 
 enum PaymentState {
@@ -186,6 +281,8 @@ model DuplicateWebhookLog {
 
 model MpcWallet {
   id                  String          @id @default(uuid())
+  organizationId      String
+  organization        Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   fystackWalletId     String          @unique
   name                String
   stellarPublicKey    String?
@@ -199,6 +296,7 @@ model MpcWallet {
 
   withdrawals         MpcWithdrawal[]
 
+  @@index([organizationId])
   @@index([fystackWalletId])
   @@index([status])
   @@index([stellarPublicKey])
@@ -209,6 +307,7 @@ model MpcWithdrawal {
   fystackWithdrawalId String    @unique
   mpcWalletId         String
   mpcWallet           MpcWallet @relation(fields: [mpcWalletId], references: [id])
+  initiatedBy         String?   // User ID who created the withdrawal
   paymentId           String?   @unique
   payment             Payment?  @relation("MpcWithdrawalPayments", fields: [paymentId], references: [id])
   amount              Decimal   @db.Decimal(18, 6)
@@ -229,4 +328,5 @@ model MpcWithdrawal {
   @@index([mpcWalletId])
   @@index([paymentId])
   @@index([status])
+  @@index([initiatedBy])
 }
