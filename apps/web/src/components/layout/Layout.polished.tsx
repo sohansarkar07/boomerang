@@ -33,11 +33,8 @@ export function LayoutPolished() {
     >
       {/* Logo Block - 72px tall */}
       <div className="h-[72px] flex items-center px-6 shrink-0">
-        <NavLink to="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
-          <div className="w-2 h-2 rounded-full" style={{ background: '#C6FF00' }} />
-          <span className="text-base font-bold tracking-tight" style={{ color: 'white', letterSpacing: '-0.01em' }}>
-            BOOMERANG
-          </span>
+        <NavLink to="/" className="transition-opacity hover:opacity-80">
+          <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-10 w-auto" />
         </NavLink>
       </div>
 
