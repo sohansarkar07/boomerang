@@ -158,22 +158,82 @@ export function LandingPageRedesign() {
             <div className="flex animate-scroll-left">
               {/* First set of logos */}
               <div className="flex items-center gap-16 px-8">
-                <img src="https://stellar.org/wp-content/uploads/2023/06/stellar-logo.svg" alt="Stellar" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <img src="https://soroban.stellar.org/assets/images/soroban-wordmark-temp.svg" alt="Soroban" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <img src="https://www.centre.io/images/usdc/usdc-icon-86074d9d49.png" alt="USDC" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">S</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Stellar</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">S</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Soroban</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-xs">$</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">USDC</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-green-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">G</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-orange-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">R</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">F</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
+                </div>
               </div>
               
               {/* Duplicate set for seamless loop */}
               <div className="flex items-center gap-16 px-8">
-                <img src="https://stellar.org/wp-content/uploads/2023/06/stellar-logo.svg" alt="Stellar" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <img src="https://soroban.stellar.org/assets/images/soroban-wordmark-temp.svg" alt="Soroban" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <img src="https://www.centre.io/images/usdc/usdc-icon-86074d9d49.png" alt="USDC" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">S</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Stellar</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">S</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Soroban</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-xs">$</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">USDC</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-green-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">G</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-orange-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">R</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">F</span>
+                  </div>
+                  <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
+                </div>
               </div>
             </div>
           </div>
