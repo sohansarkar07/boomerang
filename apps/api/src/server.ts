@@ -30,7 +30,7 @@ app.use(helmet());
 
 // CORS - allow multiple origins
 const allowedOrigins = [
-  process.env.FRONTEND_URL,
+  process.env.FRONTEND_URL?.replace(/\/$/, ''), // Remove trailing slash if present
   'http://localhost:5173',
   'http://localhost:4173',
   'https://boomerang-t8kd.vercel.app',
@@ -41,10 +41,14 @@ app.use(cors({
     // Allow requests with no origin (mobile apps, Postman, etc.)
     if (!origin) return callback(null, true);
     
-    if (allowedOrigins.includes(origin)) {
+    // Normalize origin (remove trailing slash)
+    const normalizedOrigin = origin.replace(/\/$/, '');
+    
+    if (allowedOrigins.includes(normalizedOrigin)) {
       callback(null, true);
     } else {
-      console.warn(`[cors] Blocked origin: ${origin}`);
+      console.warn(`[cors] Blocked origin: ${origin} (normalized: ${normalizedOrigin})`);
+      console.warn(`[cors] Allowed origins:`, allowedOrigins);
       callback(new Error('Not allowed by CORS'));
     }
   },
