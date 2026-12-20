@@ -27,5 +27,5 @@ WORKDIR /app/apps/api
 # Expose port
 EXPOSE 3001
 
-# Run migrations and start server
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=../../prisma/schema.prisma && pnpm exec tsx src/server.ts"]
+# Start server directly (migrations already applied to database)
+CMD ["pnpm", "exec", "tsx", "src/server.ts"]
