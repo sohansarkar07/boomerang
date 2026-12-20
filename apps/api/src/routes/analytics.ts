@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
+import { prisma } from '../lib/prisma';
 
 export const analyticsRouter = Router();
-const prisma = new PrismaClient();
 
 // GET /api/analytics/providers
 analyticsRouter.get('/providers', async (req, res, next) => {

@@ -15,7 +15,7 @@
  * withdrawal API and construct Stellar transactions ourselves.
  */
 
-import { FystackSDK, Environment, WalletType, WalletPurpose, WithdrawalStatus } from '@fystack/sdk';
+import { FystackSDK, Environment, WalletType, WalletPurpose, WithdrawalStatus, LocalPrivateKeySigner } from '@fystack/sdk';
 import { Account, Asset, BASE_FEE, Keypair, Networks, Operation, TransactionBuilder } from '@stellar/stellar-sdk';
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -102,8 +102,14 @@ export class FystackMpcService {
     this.treasuryWalletId = process.env.FYSTACK_TREASURY_WALLET_ID || null;
     this.stellarPublicKey = process.env.FYSTACK_STELLAR_PUBKEY || null;
 
+    // Check if apiSecret is a PEM-formatted Ed25519 key or a plain HMAC secret
+    const isEd25519Key = apiSecret.includes('BEGIN PRIVATE KEY');
+
     this.sdk = new FystackSDK({
-      credentials: {
+      credentials: isEd25519Key ? {
+        apiKey,
+        signer: new LocalPrivateKeySigner(apiSecret),
+      } : {
         apiKey,
         apiSecret,
       },
@@ -113,6 +119,7 @@ export class FystackMpcService {
     });
 
     console.log('[fystack-mpc] Initialized with environment:', environment);
+    console.log('[fystack-mpc] Authentication method:', isEd25519Key ? 'Ed25519' : 'HMAC');
   }
 
   // ────────────────────────────────────────────────────────────────────────────

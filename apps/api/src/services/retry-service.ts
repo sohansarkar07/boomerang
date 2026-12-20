@@ -15,8 +15,8 @@ import { createGaianProvider } from '@boomerang/gaian';
 import { PaymentState } from '@boomerang/shared';
 import { applyTransition } from '@boomerang/recovery-engine';
 import { AppError } from '../middleware/error-handler';
+import { prisma } from '../lib/prisma';
 
-const prisma = new PrismaClient();
 const gaian = createGaianProvider();
 
 export async function initiateRetry(params: {

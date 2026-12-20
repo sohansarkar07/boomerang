@@ -27,8 +27,8 @@ import {
   generateEvidenceHash,
   anchorEvidenceOnStellar,
 } from './stellar-service';
+import { prisma } from '../lib/prisma';
 
-const prisma = new PrismaClient();
 const gaian = createGaianProvider();
 
 const POLL_INTERVAL_MS = 15_000;

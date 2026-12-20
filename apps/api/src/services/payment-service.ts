@@ -15,8 +15,7 @@ import { applyTransition } from '@boomerang/recovery-engine';
 import { createGaianProvider } from '@boomerang/gaian';
 import type { GaianProvider } from '@boomerang/gaian';
 import { AppError } from '../middleware/error-handler';
-
-const prisma = new PrismaClient();
+import { prisma } from '../lib/prisma';
 
 function hashQr(qrString: string): string {
   return createHash('sha256').update(qrString).digest('hex');

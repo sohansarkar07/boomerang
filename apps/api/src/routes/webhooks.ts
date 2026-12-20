@@ -16,6 +16,7 @@ import {
   updateMpcWithdrawalByFystackId,
   updatePaymentMpcStatus,
 } from '../services/mpc-wallet-service.js';
+import { prisma } from '../lib/prisma';
 
 export const webhooksRouter = Router();
 
@@ -74,9 +75,6 @@ webhooksRouter.post('/fystack', async (req, res, next) => {
     console.log('[webhook] Event ID:', event.id);
 
     // Check for duplicate events
-    const { PrismaClient } = await import('@prisma/client');
-    const prisma = new PrismaClient();
-
     const existing = await prisma.duplicateWebhookLog.findUnique({
       where: { eventId: event.id },
     });

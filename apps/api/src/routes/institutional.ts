@@ -1,21 +1,42 @@
 import { Router } from 'express';
+import { requireAuth } from '../middleware/auth';
+import { requireOrganization, requireOperator, requireMember } from '../middleware/rbac';
 import { fystackAdapter } from '../services/fystack-service';
 import { createStellarMpcSigner } from '../services/stellar-mpc-signer';
-import { getMpcWallet } from '../services/mpc-wallet-service';
+import { getOrganizationMpcWallets } from '../services/mpc-wallet-service';
+import { logAuditEvent } from '../services/audit-service';
 
 export const institutionalRouter = Router();
 
+// All institutional routes require authentication and organization membership
+institutionalRouter.use(requireAuth);
+
 // GET /api/institutional/balance
-institutionalRouter.get('/balance', async (req, res, next) => {
+// Requires: Organization member (VIEWER+)
+institutionalRouter.get('/balance', requireOrganization(), requireMember(), async (req, res, next) => {
   try {
     const balance = await fystackAdapter.getBalance();
+    
+    // Log audit event
+    await logAuditEvent({
+      organizationId: req.organization!.id,
+      userId: req.user!.id,
+      action: 'treasury.balance_viewed',
+      resourceType: 'mpc_wallet',
+      metadata: { balance },
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+    
     res.json({ success: true, data: balance, requestId: req.requestId });
   } catch (err) {
     if (err instanceof Error && err.message.includes('NOT_CONFIGURED')) {
       res.json({ 
         success: false, 
-        error: 'NOT_CONFIGURED',
-        message: 'MPC wallet integration is not configured. Set FYSTACK_ENABLED=true with valid credentials to enable institutional treasury features.',
+        error: {
+          code: 'NOT_CONFIGURED',
+          message: 'MPC wallet integration is not configured. Set FYSTACK_ENABLED=true with valid credentials to enable institutional treasury features.',
+        },
         requestId: req.requestId 
       });
     } else {
@@ -25,7 +46,8 @@ institutionalRouter.get('/balance', async (req, res, next) => {
 });
 
 // GET /api/institutional/approvals
-institutionalRouter.get('/approvals', async (req, res, next) => {
+// Requires: Organization member (VIEWER+)
+institutionalRouter.get('/approvals', requireOrganization(), requireMember(), async (req, res, next) => {
   try {
     const approvals = await fystackAdapter.listApprovals();
     res.json({ success: true, data: approvals, requestId: req.requestId });
@@ -33,8 +55,10 @@ institutionalRouter.get('/approvals', async (req, res, next) => {
     if (err instanceof Error && err.message.includes('NOT_CONFIGURED')) {
       res.json({ 
         success: false, 
-        error: 'NOT_CONFIGURED',
-        message: 'MPC wallet integration is not configured.',
+        error: {
+          code: 'NOT_CONFIGURED',
+          message: 'MPC wallet integration is not configured.',
+        },
         requestId: req.requestId 
       });
     } else {
@@ -44,10 +68,24 @@ institutionalRouter.get('/approvals', async (req, res, next) => {
 });
 
 // POST /api/institutional/approvals
-institutionalRouter.post('/approvals', async (req, res, next) => {
+// Requires: Operator or Admin
+institutionalRouter.post('/approvals', requireOrganization(), requireOperator(), async (req, res, next) => {
   try {
     const { paymentId, amount } = req.body as { paymentId: string; amount: string };
     const approval = await fystackAdapter.createApproval(paymentId, amount);
+    
+    // Log audit event
+    await logAuditEvent({
+      organizationId: req.organization!.id,
+      userId: req.user!.id,
+      action: 'treasury.approval_created',
+      resourceType: 'mpc_withdrawal',
+      resourceId: approval.id,
+      metadata: { paymentId, amount },
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+    
     res.json({ success: true, data: approval, requestId: req.requestId });
   } catch (err) {
     next(err);
@@ -71,8 +109,9 @@ institutionalRouter.post('/approvals/:id/approve', async (req, res, next) => {
 /**
  * POST /api/institutional/sign-payment
  * Sign a Stellar payment with MPC wallet
+ * Requires: Operator or Admin
  */
-institutionalRouter.post('/sign-payment', async (req, res, next) => {
+institutionalRouter.post('/sign-payment', requireOrganization(), requireOperator(), async (req, res, next) => {
   try {
     const { destination, amount, asset, memo, paymentId } = req.body;
 
@@ -93,6 +132,18 @@ institutionalRouter.post('/sign-payment', async (req, res, next) => {
       paymentId,
     });
 
+    // Log audit event
+    await logAuditEvent({
+      organizationId: req.organization!.id,
+      userId: req.user!.id,
+      action: 'treasury.payment_created',
+      resourceType: 'mpc_withdrawal',
+      resourceId: result.withdrawalId,
+      metadata: { destination, amount, asset, paymentId },
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+
     res.json({
       success: true,
       data: {
@@ -111,8 +162,9 @@ institutionalRouter.post('/sign-payment', async (req, res, next) => {
 /**
  * POST /api/institutional/sign-escrow-deposit
  * Create escrow deposit from MPC treasury wallet
+ * Requires: Operator or Admin
  */
-institutionalRouter.post('/sign-escrow-deposit', async (req, res, next) => {
+institutionalRouter.post('/sign-escrow-deposit', requireOrganization(), requireOperator(), async (req, res, next) => {
   try {
     const { paymentId, usdcAmount } = req.body;
 
@@ -140,6 +192,18 @@ institutionalRouter.post('/sign-escrow-deposit', async (req, res, next) => {
       paymentId,
     });
 
+    // Log audit event
+    await logAuditEvent({
+      organizationId: req.organization!.id,
+      userId: req.user!.id,
+      action: 'treasury.escrow_deposit_created',
+      resourceType: 'mpc_withdrawal',
+      resourceId: result.withdrawalId,
+      metadata: { paymentId, usdcAmount, contractId },
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+
     res.json({
       success: true,
       data: {
@@ -157,27 +221,16 @@ institutionalRouter.post('/sign-escrow-deposit', async (req, res, next) => {
 
 /**
  * GET /api/institutional/wallets
- * List all MPC wallets (shortcut to /api/mpc-wallets)
+ * List organization's MPC wallets
+ * Requires: Organization member (VIEWER+)
  */
-institutionalRouter.get('/wallets', async (req, res, next) => {
+institutionalRouter.get('/wallets', requireOrganization(), requireMember(), async (req, res, next) => {
   try {
-    const walletId = process.env.FYSTACK_TREASURY_WALLET_ID;
-    
-    if (!walletId) {
-      return res.json({
-        success: false,
-        error: 'NOT_CONFIGURED',
-        message: 'Treasury wallet not configured',
-      });
-    }
-
-    // Import dynamically to avoid circular dependencies
-    const { getMpcWalletByFystackId } = await import('../services/mpc-wallet-service.js');
-    const wallet = await getMpcWalletByFystackId(walletId);
+    const wallets = await getOrganizationMpcWallets(req.organization!.id);
 
     res.json({
       success: true,
-      data: wallet ? [wallet] : [],
+      data: wallets,
       requestId: req.requestId,
     });
   } catch (err) {

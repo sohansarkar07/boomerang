@@ -6,10 +6,10 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '../lib/prisma';
 
 export interface CreateMpcWalletData {
+  organizationId: string;
   fystackWalletId: string;
   name: string;
   stellarPublicKey?: string;
@@ -22,6 +22,7 @@ export interface CreateMpcWalletData {
 export interface CreateMpcWithdrawalData {
   fystackWithdrawalId: string;
   mpcWalletId: string;
+  initiatedBy?: string;
   paymentId?: string;
   amount: string;
   asset: string;
@@ -47,6 +48,7 @@ export interface UpdateMpcWithdrawalData {
 export async function createMpcWallet(data: CreateMpcWalletData) {
   return await prisma.mpcWallet.create({
     data: {
+      organizationId: data.organizationId,
       fystackWalletId: data.fystackWalletId,
       name: data.name,
       stellarPublicKey: data.stellarPublicKey || null,
@@ -63,6 +65,7 @@ export async function getMpcWallet(id: string) {
   return await prisma.mpcWallet.findUnique({
     where: { id },
     include: {
+      organization: true,
       withdrawals: {
         orderBy: { createdAt: 'desc' },
         take: 10,
@@ -75,12 +78,23 @@ export async function getMpcWalletByFystackId(fystackWalletId: string) {
   return await prisma.mpcWallet.findUnique({
     where: { fystackWalletId },
     include: {
+      organization: true,
       withdrawals: {
         orderBy: { createdAt: 'desc' },
         take: 10,
       },
     },
   });
+}
+
+export async function getOrganizationMpcWallets(organizationId: string) {
+  console.log('[mpc-wallet-service] Getting wallets for organization:', organizationId);
+  const wallets = await prisma.mpcWallet.findMany({
+    where: { organizationId, isActive: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  console.log('[mpc-wallet-service] Found', wallets.length, 'wallets');
+  return wallets;
 }
 
 export async function listActiveMpcWallets() {
@@ -124,6 +138,7 @@ export async function createMpcWithdrawal(data: CreateMpcWithdrawalData) {
     data: {
       fystackWithdrawalId: data.fystackWithdrawalId,
       mpcWalletId: data.mpcWalletId,
+      initiatedBy: data.initiatedBy || null,
       paymentId: data.paymentId || null,
       amount: data.amount,
       asset: data.asset,

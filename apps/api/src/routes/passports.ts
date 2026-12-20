@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { createHash } from 'crypto';
 import { PrismaClient } from '@prisma/client';
+import { prisma } from '../lib/prisma';
 
 export const passportsRouter = Router();
-const prisma = new PrismaClient();
 
 // GET /api/payments/:id/passport
 passportsRouter.get('/payments/:id/passport', async (req, res, next) => {
