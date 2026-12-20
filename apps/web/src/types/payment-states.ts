@@ -68,7 +68,7 @@ export function isTerminalState(state: PaymentState): boolean {
 
 /** States where funds are still locked in escrow */
 export function isFundsLocked(state: PaymentState): boolean {
-  return [
+  const lockedStates: PaymentState[] = [
     PaymentState.ESCROWED,
     PaymentState.PAYOUT_PROCESSING,
     PaymentState.PAYOUT_UNKNOWN,
@@ -76,7 +76,8 @@ export function isFundsLocked(state: PaymentState): boolean {
     PaymentState.RETRY_PENDING,
     PaymentState.REFUND_AVAILABLE,
     PaymentState.UNDER_REVIEW,
-  ].includes(state);
+  ];
+  return lockedStates.includes(state);
 }
 
 /** PAYOUT_UNKNOWN must never auto-refund */

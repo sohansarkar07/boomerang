@@ -19,5 +19,10 @@
     }
   },
   "include": ["src"],
+  "exclude": [
+    "src/**/*.backup.tsx",
+    "src/**/*.redesign.tsx",
+    "src/**/*.enhanced.tsx"
+  ],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

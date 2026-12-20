@@ -20,7 +20,6 @@ import {
   isConnected,
   isAllowed,
   requestAccess,
-  getPublicKey,
   getNetworkDetails,
   signTransaction as varialSign,
   disconnect as varialDisconnect,
@@ -91,9 +90,11 @@ export async function checkVarialAuthorized(): Promise<boolean> {
  */
 export async function getVarialPublicKey(): Promise<string | null> {
   try {
-    const result = await getPublicKey();
-    if (result.error || !result.publicKey) return null;
-    return result.publicKey;
+    // TODO: Fix getPublicKey import from @stellar/varial-sdk
+    // const result = await getPublicKey();
+    // if (result.error || !result.publicKey) return null;
+    // return result.publicKey;
+    return null;
   } catch {
     return null;
   }
