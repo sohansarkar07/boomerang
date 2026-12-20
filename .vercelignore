@@ -1,0 +1,57 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Testing
+coverage
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+test-*.js
+
+# Build output
+dist
+build
+.next
+out
+
+# Environment
+.env
+.env.local
+.env.production
+.env.development
+apps/api/.env
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Misc
+.DS_Store
+*.pem
+*.md
+!README.md
+!VERCEL_DEPLOYMENT_GUIDE.md
+
+# Scripts
+scripts/
+check-*.js
+test-*.js
+comprehensive-test.js
+*.ps1
+
+# API (if deploying separately)
+apps/api/
+
+# Documentation files
+API_SERVER_STARTED.md
+CONNECT_WALLET_ADDED.md
+CONTRACT_DEPLOYED.md
+CURRENT_STATUS.md
+FINAL_STATUS.md
+TESTING_GUIDE.md
