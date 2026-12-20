@@ -1,6 +1,9 @@
 # Build stage
 FROM node:20-alpine AS builder
 
+# Install build dependencies including OpenSSL
+RUN apk add --no-cache python3 make g++ openssl-dev
+
 # Install pnpm
 RUN npm install -g pnpm@12.16.1
 
@@ -20,6 +23,9 @@ RUN pnpm exec prisma generate --schema=./prisma/schema.prisma
 
 # Production stage
 FROM node:20-alpine
+
+# Install runtime dependencies
+RUN apk add --no-cache openssl
 
 # Install pnpm
 RUN npm install -g pnpm@12.16.1
