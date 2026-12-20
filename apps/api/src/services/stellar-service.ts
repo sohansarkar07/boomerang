@@ -131,9 +131,18 @@ export async function submitSignedEscrowTx(signedXdr: string): Promise<string> {
     process.env.STELLAR_HORIZON_URL ?? 'https://horizon-testnet.stellar.org',
     { allowHttp: false },
   );
-  const tx = TransactionBuilder.fromXDR(signedXdr, Networks.TESTNET);
-  const result = await server.submitTransaction(tx);
-  return result.hash;
+  
+  try {
+    const tx = TransactionBuilder.fromXDR(signedXdr, Networks.TESTNET);
+    console.log('[stellar-service] Submitting signed transaction to Horizon...');
+    const result = await server.submitTransaction(tx);
+    console.log('[stellar-service] Transaction submitted successfully:', result.hash);
+    return result.hash;
+  } catch (err: any) {
+    console.error('[stellar-service] Transaction submission failed:', err);
+    console.error('[stellar-service] Error details:', JSON.stringify(err?.response?.data || err, null, 2));
+    throw new Error(`Horizon rejected transaction: ${err?.response?.data?.extras?.result_codes?.transaction || err.message}`);
+  }
 }
 
 export async function submitSuccessAttestation(params: {
