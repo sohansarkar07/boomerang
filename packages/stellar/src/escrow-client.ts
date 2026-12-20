@@ -16,6 +16,7 @@ const {
   nativeToScVal,
   Address,
   hash,
+  StrKey,
 } = StellarSdk;
 
 // Import SorobanRpc from the correct location
@@ -63,9 +64,27 @@ export class EscrowClient {
     
     this.server = new SorobanRpc.Server(TESTNET_CONFIG.rpcUrl, { allowHttp: false });
     
-    // For older contract format, pass directly to Contract without Address wrapper
-    // The Contract class accepts both C-format (strkey) and new hex format
-    this.contract = new Contract(contractId);
+    // Convert C-format contract ID to hex format for SDK compatibility
+    let contractIdHex: string;
+    try {
+      if (contractId.startsWith('C')) {
+        // Decode C-format (StrKey contract format) to raw bytes, then hex
+        const decoded = StrKey.decodeContract(contractId);
+        contractIdHex = Buffer.from(decoded).toString('hex');
+        console.log('[EscrowClient constructor] Converted C-format to hex:', contractIdHex);
+      } else if (contractId.startsWith('0x')) {
+        // Already in hex format
+        contractIdHex = contractId;
+      } else {
+        // Try as-is
+        contractIdHex = contractId;
+      }
+      
+      this.contract = new Contract(contractIdHex);
+    } catch (error) {
+      console.error('[EscrowClient constructor] Failed to initialize contract:', error);
+      throw new Error(`Failed to initialize contract with ID ${contractId}: ${error}`);
+    }
     
     this.verifierKeypair = Keypair.fromSecret(verifierSecret);
     console.log('[EscrowClient constructor] Successfully initialized');
