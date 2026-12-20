@@ -161,21 +161,21 @@ export function LandingPageRedesign() {
                 <img 
                   src="/partners/stellar.svg" 
                   alt="Stellar" 
-                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
+                  className="h-8 w-auto max-w-[120px] opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <img 
                   src="/partners/soroban.svg" 
                   alt="Soroban" 
-                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
+                  className="h-8 w-auto max-w-[120px] opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <img 
                   src="https://www.centre.io/images/usdc/usdc-icon-86074d9d49.png" 
                   alt="USDC" 
-                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
+                  className="h-8 w-auto max-w-[80px] opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity whitespace-nowrap">Gaian</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity whitespace-nowrap">Reflector</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity whitespace-nowrap">Fystack</span>
               </div>
               
               {/* Duplicate set for seamless loop */}
@@ -183,21 +183,21 @@ export function LandingPageRedesign() {
                 <img 
                   src="/partners/stellar.svg" 
                   alt="Stellar" 
-                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
+                  className="h-8 w-auto max-w-[120px] opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <img 
                   src="/partners/soroban.svg" 
                   alt="Soroban" 
-                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
+                  className="h-8 w-auto max-w-[120px] opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <img 
                   src="https://www.centre.io/images/usdc/usdc-icon-86074d9d49.png" 
                   alt="USDC" 
-                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
+                  className="h-8 w-auto max-w-[80px] opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity whitespace-nowrap">Gaian</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity whitespace-nowrap">Reflector</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity whitespace-nowrap">Fystack</span>
               </div>
             </div>
           </div>
