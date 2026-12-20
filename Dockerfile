@@ -35,13 +35,10 @@ WORKDIR /app
 # Copy built application
 COPY --from=builder /app ./
 
-# Generate Prisma client in production stage (after copying)
-RUN pnpm exec prisma generate --schema=./prisma/schema.prisma
-
 WORKDIR /app/apps/api
 
 # Expose port
 EXPOSE 3001
 
-# Run migrations and start with tsx (runs TypeScript directly)
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=../../prisma/schema.prisma && pnpm exec tsx src/server.ts"]
+# Generate Prisma client, run migrations, and start server
+CMD ["sh", "-c", "cd /app && pnpm exec prisma generate --schema=./prisma/schema.prisma && cd /app/apps/api && pnpm exec prisma migrate deploy --schema=../../prisma/schema.prisma && pnpm exec tsx src/server.ts"]
