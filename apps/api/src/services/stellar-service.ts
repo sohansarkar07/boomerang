@@ -11,9 +11,20 @@ let escrowClientInstance: import('@boomerang/stellar').EscrowClient | null | und
   undefined;
 
 async function getEscrowClient() {
-  if (escrowClientInstance !== undefined) return escrowClientInstance;
+  // Don't cache null - allow retry on next call
+  if (escrowClientInstance !== undefined && escrowClientInstance !== null) {
+    return escrowClientInstance;
+  }
+  
   const { createEscrowClient } = await import('@boomerang/stellar');
   escrowClientInstance = createEscrowClient();
+  
+  // If still null, reset to undefined so it retries next time
+  if (escrowClientInstance === null) {
+    console.error('[getEscrowClient] createEscrowClient returned null, will retry on next call');
+    escrowClientInstance = undefined;
+  }
+  
   return escrowClientInstance;
 }
 
