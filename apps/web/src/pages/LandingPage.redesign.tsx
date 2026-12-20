@@ -52,7 +52,7 @@ export function LandingPageRedesign() {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 transition-opacity hover:opacity-80">
-            <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-12 w-auto" />
+            <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-16 w-auto" />
           </Link>
 
           {/* Desktop Nav Links */}
