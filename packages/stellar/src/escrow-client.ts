@@ -59,22 +59,16 @@ export class EscrowClient {
       throw new Error('VERIFIER_SECRET_KEY is not set');
     }
     
-    console.log('[EscrowClient constructor] Creating Contract with ID:', contractId);
+    console.log('[EscrowClient constructor] Creating server and contract');
     
     this.server = new SorobanRpc.Server(TESTNET_CONFIG.rpcUrl, { allowHttp: false });
     
-    // Use Address wrapper to ensure proper formatting
-    try {
-      const contractAddress = Address.fromString(contractId);
-      this.contract = new Contract(contractAddress.toString());
-      console.log('[EscrowClient constructor] Contract created successfully');
-    } catch (err) {
-      console.error('[EscrowClient constructor] Failed to create Contract:', err);
-      throw err;
-    }
+    // For older contract format, pass directly to Contract without Address wrapper
+    // The Contract class accepts both C-format (strkey) and new hex format
+    this.contract = new Contract(contractId);
     
     this.verifierKeypair = Keypair.fromSecret(verifierSecret);
-    console.log('[EscrowClient constructor] Verifier keypair initialized');
+    console.log('[EscrowClient constructor] Successfully initialized');
   }
 
   /** SHA-256 of the payment intent ID as a 32-byte Buffer */
