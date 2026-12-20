@@ -5,17 +5,21 @@
  * All sensitive operations use the backend verifier keypair.
  */
 
-import {
+import * as StellarSdk from '@stellar/stellar-sdk';
+
+const {
   Contract,
   Keypair,
   Networks,
-  SorobanRpc,
   TransactionBuilder,
   xdr,
   nativeToScVal,
   Address,
   hash,
-} from '@stellar/stellar-sdk';
+} = StellarSdk;
+
+// Import SorobanRpc from the correct location
+const SorobanRpc = StellarSdk.SorobanRpc || (StellarSdk as any).rpc;
 
 export const TESTNET_CONFIG = {
   rpcUrl: process.env.STELLAR_RPC_URL ?? 'https://soroban-testnet.stellar.org',
@@ -93,6 +97,12 @@ export class EscrowClient {
     usdcAmount: bigint; // in stroops (7 decimal places)
     paymentId: string;
   }): Promise<string> {
+    console.log('[escrow-client] buildDepositXdr params:', {
+      payerPublicKey: params.payerPublicKey,
+      usdcAmount: params.usdcAmount.toString(),
+      paymentId: params.paymentId
+    });
+    
     const account = await this.server.getAccount(params.payerPublicKey);
     const intentHashBuf = EscrowClient.intentHash(params.paymentId);
 
@@ -111,8 +121,10 @@ export class EscrowClient {
       .setTimeout(300)
       .build();
 
-    const prepared = await this.server.prepareTransaction(tx);
-    return prepared.toXDR();
+    // Skip prepareTransaction simulation for now - just return the unsigned XDR
+    // The real wallet (Freighter/Fystack) will simulate when signing
+    console.log('[escrow-client] Transaction built successfully, returning XDR');
+    return tx.toXDR();
   }
 
   /** Submit a settlement attestation (success) — signed by the backend verifier */
