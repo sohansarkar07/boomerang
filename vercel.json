@@ -1,10 +1,8 @@
 {
-  "version": 2,
-  "buildCommand": "cd apps/web && npm run build",
+  "buildCommand": "cd apps/web && npm install && npm run build",
   "outputDirectory": "apps/web/dist",
+  "installCommand": "echo 'Skipping root install'",
   "framework": "vite",
-  "installCommand": "npm install",
-  "devCommand": "cd apps/web && npm run dev",
   "rewrites": [
     {
       "source": "/(.*)",
