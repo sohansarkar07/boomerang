@@ -35,6 +35,9 @@ WORKDIR /app
 # Copy built application
 COPY --from=builder /app ./
 
+# Generate Prisma client in production stage (after copying)
+RUN pnpm exec prisma generate --schema=./prisma/schema.prisma
+
 WORKDIR /app/apps/api
 
 # Expose port
