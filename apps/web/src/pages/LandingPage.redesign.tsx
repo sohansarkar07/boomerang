@@ -159,19 +159,19 @@ export function LandingPageRedesign() {
               {/* First set of logos */}
               <div className="flex items-center gap-16 px-8">
                 <img 
-                  src="/partners/stellar.svg" 
+                  src="https://stellar.org/wp-content/uploads/2023/06/stellar-logo.svg" 
                   alt="Stellar" 
-                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <img 
-                  src="/partners/soroban.svg" 
+                  src="https://soroban.stellar.org/assets/images/soroban-wordmark-temp.svg" 
                   alt="Soroban" 
-                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <img 
-                  src="/partners/usdc.svg" 
+                  src="https://www.centre.io/images/usdc/usdc-icon-86074d9d49.png" 
                   alt="USDC" 
-                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
                 <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
@@ -181,19 +181,19 @@ export function LandingPageRedesign() {
               {/* Duplicate set for seamless loop */}
               <div className="flex items-center gap-16 px-8">
                 <img 
-                  src="/partners/stellar.svg" 
+                  src="https://stellar.org/wp-content/uploads/2023/06/stellar-logo.svg" 
                   alt="Stellar" 
-                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <img 
-                  src="/partners/soroban.svg" 
+                  src="https://soroban.stellar.org/assets/images/soroban-wordmark-temp.svg" 
                   alt="Soroban" 
-                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <img 
-                  src="/partners/usdc.svg" 
+                  src="https://www.centre.io/images/usdc/usdc-icon-86074d9d49.png" 
                   alt="USDC" 
-                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                  className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
                 <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
