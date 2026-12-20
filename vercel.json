@@ -1,7 +1,7 @@
 {
-  "buildCommand": "cd apps/web && npm install --legacy-peer-deps && npm run build",
-  "outputDirectory": "apps/web/dist",
-  "installCommand": "echo 'Skipping root install' && rm -f pnpm-lock.yaml package-lock.json",
+  "buildCommand": "npm install --legacy-peer-deps && npm run build",
+  "outputDirectory": "dist",
+  "installCommand": "npm install --legacy-peer-deps",
   "framework": "vite",
   "rewrites": [
     {
