@@ -21,6 +21,10 @@ RUN pnpm install --frozen-lockfile
 # Generate Prisma client
 RUN pnpm exec prisma generate --schema=./prisma/schema.prisma
 
+# Build the API
+WORKDIR /app/apps/api
+RUN pnpm run build
+
 # Production stage
 FROM node:20-alpine
 
@@ -41,4 +45,4 @@ WORKDIR /app/apps/api
 EXPOSE 3001
 
 # Run migrations and start
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=../../prisma/schema.prisma && pnpm start"]
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=../../prisma/schema.prisma && node dist/server.js"]
