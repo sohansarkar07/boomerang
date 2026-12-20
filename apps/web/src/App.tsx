@@ -4,8 +4,11 @@ import { LayoutPolished } from './components/layout/Layout.polished';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
 import { LandingPageRedesign } from './pages/LandingPage.redesign';
+import { LoginPage } from './pages/LoginPage';
 import { LoginPageRedesign } from './pages/LoginPage.redesign';
+import { RegisterPage } from './pages/RegisterPage';
 import { RegisterPageRedesign } from './pages/RegisterPage.redesign';
+import { OrganizationOnboardingPage } from './pages/OrganizationOnboardingPage';
 import { OrganizationOnboardingPageRedesign } from './pages/OrganizationOnboardingPage.redesign';
 import { DashboardPage } from './pages/DashboardPage';
 import { DashboardPageRedesign } from './pages/DashboardPage.redesign';
@@ -32,12 +35,19 @@ export default function App() {
       <Route path="/" element={<LandingPageRedesign />} />
       <Route path="/legacy" element={<LandingPage />} />
       <Route path="/login" element={<LoginPageRedesign />} />
+      <Route path="/login/legacy" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPageRedesign />} />
+      <Route path="/register/legacy" element={<RegisterPage />} />
       
       {/* Organization onboarding - requires auth but not organization */}
       <Route path="/organization/onboarding" element={
         <ProtectedRoute>
           <OrganizationOnboardingPageRedesign />
+        </ProtectedRoute>
+      } />
+      <Route path="/organization/onboarding/legacy" element={
+        <ProtectedRoute>
+          <OrganizationOnboardingPage />
         </ProtectedRoute>
       } />
 
