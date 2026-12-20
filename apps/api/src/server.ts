@@ -8,12 +8,15 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import cookieParser from 'cookie-parser';
 import { paymentsRouter } from './routes/payments';
 import { analyticsRouter } from './routes/analytics';
 import { passportsRouter } from './routes/passports';
 import { institutionalRouter } from './routes/institutional';
 import { mpcWalletsRouter } from './routes/mpc-wallets';
 import { webhooksRouter } from './routes/webhooks';
+import { authRouter } from './routes/auth';
+import { organizationsRouter } from './routes/organizations';
 import { requestIdMiddleware } from './middleware/request-id';
 import { errorHandler } from './middleware/error-handler';
 import { startVerificationPoller } from './services/verification-poller';
@@ -24,8 +27,27 @@ const PORT = process.env.API_PORT ?? 3001;
 
 // Security
 app.use(helmet());
+
+// CORS - allow multiple origins
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  'http://localhost:5173',
+  'http://localhost:4173',
+  'https://boomerang-t8kd.vercel.app',
+].filter(Boolean);
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL ?? 'http://localhost:5173',
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile apps, Postman, etc.)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      console.warn(`[cors] Blocked origin: ${origin}`);
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
 }));
 
@@ -39,6 +61,7 @@ app.use('/api', rateLimit({
 
 // Body parsing
 app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
 
 // Request tracking
 app.use(requestIdMiddleware);
@@ -49,6 +72,8 @@ app.get('/health', (_req, res) => {
 });
 
 // Routes
+app.use('/api/auth', authRouter);
+app.use('/api/organizations', organizationsRouter);
 app.use('/api/payments', paymentsRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/passports', passportsRouter);
