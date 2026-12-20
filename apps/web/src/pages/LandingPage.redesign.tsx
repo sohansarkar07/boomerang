@@ -159,12 +159,12 @@ export function LandingPageRedesign() {
               {/* First set of logos */}
               <div className="flex items-center gap-16 px-8">
                 <img 
-                  src="https://stellar.org/wp-content/uploads/2023/06/stellar-logo.svg" 
+                  src="/partners/stellar.svg" 
                   alt="Stellar" 
                   className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <img 
-                  src="https://soroban.stellar.org/assets/images/soroban-wordmark-temp.svg" 
+                  src="/partners/soroban.svg" 
                   alt="Soroban" 
                   className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
@@ -181,12 +181,12 @@ export function LandingPageRedesign() {
               {/* Duplicate set for seamless loop */}
               <div className="flex items-center gap-16 px-8">
                 <img 
-                  src="https://stellar.org/wp-content/uploads/2023/06/stellar-logo.svg" 
+                  src="/partners/stellar.svg" 
                   alt="Stellar" 
                   className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
                 <img 
-                  src="https://soroban.stellar.org/assets/images/soroban-wordmark-temp.svg" 
+                  src="/partners/soroban.svg" 
                   alt="Soroban" 
                   className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
                 />
