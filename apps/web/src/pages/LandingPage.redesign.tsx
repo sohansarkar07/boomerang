@@ -158,48 +158,46 @@ export function LandingPageRedesign() {
             <div className="flex animate-scroll-left">
               {/* First set of logos */}
               <div className="flex items-center gap-16 px-8">
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 200 50" xmlns="http://www.w3.org/2000/svg">
-                  <text x="10" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#000000">Stellar</text>
-                </svg>
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 200 50" xmlns="http://www.w3.org/2000/svg">
-                  <text x="10" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#6B46C1">Soroban</text>
-                </svg>
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 150 50" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="20" cy="25" r="15" fill="#2775CA"/>
-                  <text x="45" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#2775CA">USDC</text>
-                </svg>
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 150 50" xmlns="http://www.w3.org/2000/svg">
-                  <text x="10" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#10B981">Gaian</text>
-                </svg>
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 200 50" xmlns="http://www.w3.org/2000/svg">
-                  <text x="10" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#F97316">Reflector</text>
-                </svg>
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 180 50" xmlns="http://www.w3.org/2000/svg">
-                  <text x="10" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#6366F1">Fystack</text>
-                </svg>
+                <img 
+                  src="/partners/stellar.svg" 
+                  alt="Stellar" 
+                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                />
+                <img 
+                  src="/partners/soroban.svg" 
+                  alt="Soroban" 
+                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                />
+                <img 
+                  src="/partners/usdc.svg" 
+                  alt="USDC" 
+                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                />
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
               </div>
               
               {/* Duplicate set for seamless loop */}
               <div className="flex items-center gap-16 px-8">
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 200 50" xmlns="http://www.w3.org/2000/svg">
-                  <text x="10" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#000000">Stellar</text>
-                </svg>
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 200 50" xmlns="http://www.w3.org/2000/svg">
-                  <text x="10" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#6B46C1">Soroban</text>
-                </svg>
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 150 50" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="20" cy="25" r="15" fill="#2775CA"/>
-                  <text x="45" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#2775CA">USDC</text>
-                </svg>
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 150 50" xmlns="http://www.w3.org/2000/svg">
-                  <text x="10" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#10B981">Gaian</text>
-                </svg>
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 200 50" xmlns="http://www.w3.org/2000/svg">
-                  <text x="10" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#F97316">Reflector</text>
-                </svg>
-                <svg className="h-10 opacity-60 hover:opacity-100 transition-opacity" viewBox="0 0 180 50" xmlns="http://www.w3.org/2000/svg">
-                  <text x="10" y="35" fontFamily="Arial, sans-serif" fontSize="32" fontWeight="bold" fill="#6366F1">Fystack</text>
-                </svg>
+                <img 
+                  src="/partners/stellar.svg" 
+                  alt="Stellar" 
+                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                />
+                <img 
+                  src="/partners/soroban.svg" 
+                  alt="Soroban" 
+                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                />
+                <img 
+                  src="/partners/usdc.svg" 
+                  alt="USDC" 
+                  className="h-10 opacity-60 hover:opacity-100 transition-opacity"
+                />
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
               </div>
             </div>
           </div>
