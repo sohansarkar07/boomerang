@@ -45,15 +45,23 @@ export class EscrowClient {
   private verifierKeypair: Keypair;
 
   constructor() {
-    if (!TESTNET_CONFIG.contractId) {
+    // Read env vars at construction time, not module load time
+    const contractId = process.env.ESCROW_CONTRACT_ID;
+    const verifierSecret = process.env.VERIFIER_SECRET_KEY;
+    
+    console.log('[EscrowClient constructor] ESCROW_CONTRACT_ID:', contractId ? 'SET' : 'MISSING');
+    console.log('[EscrowClient constructor] VERIFIER_SECRET_KEY:', verifierSecret ? 'SET' : 'MISSING');
+    
+    if (!contractId) {
       throw new Error('ESCROW_CONTRACT_ID is not set');
     }
-    if (!process.env.VERIFIER_SECRET_KEY) {
+    if (!verifierSecret) {
       throw new Error('VERIFIER_SECRET_KEY is not set');
     }
+    
     this.server = new SorobanRpc.Server(TESTNET_CONFIG.rpcUrl, { allowHttp: false });
-    this.contract = new Contract(TESTNET_CONFIG.contractId);
-    this.verifierKeypair = Keypair.fromSecret(process.env.VERIFIER_SECRET_KEY);
+    this.contract = new Contract(contractId);
+    this.verifierKeypair = Keypair.fromSecret(verifierSecret);
   }
 
   /** SHA-256 of the payment intent ID as a 32-byte Buffer */
