@@ -148,16 +148,34 @@ export function LandingPageRedesign() {
         </div>
       </section>
 
-      {/* Partners Strip */}
-      <section className="border-y-2 border-line bg-sheet">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="micro-label text-center mb-6">POWERED BY</div>
-          <div className="flex items-center justify-center gap-12 flex-wrap">
-            {PARTNERS.map((name) => (
-              <span key={name} className="text-lg font-bold text-black/40 hover:text-black transition-colors">
-                {name}
-              </span>
-            ))}
+      {/* Partners Strip - Animated */}
+      <section className="border-y-2 border-line bg-gradient-to-br from-white via-lime/5 to-white overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 py-12">
+          <div className="micro-label text-center mb-8">POWERED BY</div>
+          
+          {/* Infinite scroll animation */}
+          <div className="relative">
+            <div className="flex animate-scroll-left">
+              {/* First set of logos */}
+              <div className="flex items-center gap-16 px-8">
+                <img src="https://stellar.org/wp-content/uploads/2023/06/stellar-logo.svg" alt="Stellar" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
+                <img src="https://soroban.stellar.org/assets/images/soroban-wordmark-temp.svg" alt="Soroban" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
+                <img src="https://www.centre.io/images/usdc/usdc-icon-86074d9d49.png" alt="USDC" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
+              </div>
+              
+              {/* Duplicate set for seamless loop */}
+              <div className="flex items-center gap-16 px-8">
+                <img src="https://stellar.org/wp-content/uploads/2023/06/stellar-logo.svg" alt="Stellar" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
+                <img src="https://soroban.stellar.org/assets/images/soroban-wordmark-temp.svg" alt="Soroban" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
+                <img src="https://www.centre.io/images/usdc/usdc-icon-86074d9d49.png" alt="USDC" className="h-10 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
+                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -306,38 +324,6 @@ export function LandingPageRedesign() {
 
       {/* Footer */}
       <footer className="border-t-2 border-line bg-white">
-        {/* Powered By - Animated Logo Strip */}
-        <div className="border-b border-line py-12 overflow-hidden bg-gradient-to-br from-white via-lime/5 to-white">
-          <div className="max-w-7xl mx-auto px-6 mb-8">
-            <div className="micro-label text-center">POWERED BY</div>
-          </div>
-          
-          {/* Infinite scroll animation */}
-          <div className="relative">
-            <div className="flex animate-scroll-left">
-              {/* First set of logos */}
-              <div className="flex items-center gap-16 px-8">
-                <img src="https://stellar.org/wp-content/uploads/2023/06/stellar-logo.svg" alt="Stellar" className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <img src="https://soroban.stellar.org/assets/images/soroban-wordmark-temp.svg" alt="Soroban" className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <img src="https://www.centre.io/images/usdc/usdc-icon-86074d9d49.png" alt="USDC" className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
-              </div>
-              
-              {/* Duplicate set for seamless loop */}
-              <div className="flex items-center gap-16 px-8">
-                <img src="https://stellar.org/wp-content/uploads/2023/06/stellar-logo.svg" alt="Stellar" className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <img src="https://soroban.stellar.org/assets/images/soroban-wordmark-temp.svg" alt="Soroban" className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <img src="https://www.centre.io/images/usdc/usdc-icon-86074d9d49.png" alt="USDC" className="h-8 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0" />
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Gaian</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Reflector</span>
-                <span className="text-2xl font-bold opacity-60 hover:opacity-100 transition-opacity">Fystack</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div className="max-w-7xl mx-auto px-6 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
             {/* Brand */}
