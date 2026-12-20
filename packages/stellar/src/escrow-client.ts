@@ -243,8 +243,24 @@ export class EscrowClient {
 
 /** Returns null when ESCROW_CONTRACT_ID is not configured — prevents crashes in dev */
 export function createEscrowClient(): EscrowClient | null {
+  console.log('[createEscrowClient] Checking environment variables...');
+  console.log('[createEscrowClient] ESCROW_CONTRACT_ID present:', !!process.env.ESCROW_CONTRACT_ID);
+  console.log('[createEscrowClient] VERIFIER_SECRET_KEY present:', !!process.env.VERIFIER_SECRET_KEY);
+  
   if (!process.env.ESCROW_CONTRACT_ID || !process.env.VERIFIER_SECRET_KEY) {
+    console.error('[createEscrowClient] Missing required environment variables!');
+    console.error('[createEscrowClient] ESCROW_CONTRACT_ID:', process.env.ESCROW_CONTRACT_ID ? 'SET' : 'MISSING');
+    console.error('[createEscrowClient] VERIFIER_SECRET_KEY:', process.env.VERIFIER_SECRET_KEY ? 'SET' : 'MISSING');
     return null;
   }
-  return new EscrowClient();
+  
+  try {
+    console.log('[createEscrowClient] Initializing EscrowClient...');
+    const client = new EscrowClient();
+    console.log('[createEscrowClient] EscrowClient initialized successfully');
+    return client;
+  } catch (error) {
+    console.error('[createEscrowClient] Failed to initialize EscrowClient:', error);
+    return null;
+  }
 }
