@@ -44,7 +44,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 // API Client
 // ══════════════════════════════════════════════════════════════════════════════
 
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -351,6 +351,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) {
+    // In production, return a default unauthenticated state instead of throwing
+    if (import.meta.env.PROD) {
+      console.error('[useAuth] Called outside AuthProvider - returning default state');
+      return {
+        user: null,
+        token: null,
+        isAuthenticated: false,
+        isLoading: false,
+        error: 'Auth context not available',
+        login: async () => { throw new Error('Auth not initialized'); },
+        register: async () => { throw new Error('Auth not initialized'); },
+        logout: async () => { throw new Error('Auth not initialized'); },
+        refreshSession: async () => { throw new Error('Auth not initialized'); },
+        clearError: () => {},
+      };
+    }
     throw new Error('useAuth must be used within AuthProvider');
   }
   return context;
