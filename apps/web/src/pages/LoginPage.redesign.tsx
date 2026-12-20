@@ -63,10 +63,7 @@ export function LoginPageRedesign() {
           <div className="relative z-10">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-3 mb-16">
-              <div className="w-12 h-12 bg-lime rounded-full flex items-center justify-center">
-                <Shield className="w-7 h-7 text-black" strokeWidth={2.5} />
-              </div>
-              <span className="text-2xl font-bold">Boomerang</span>
+              <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-12 w-auto" />
             </Link>
 
             {/* Heading */}

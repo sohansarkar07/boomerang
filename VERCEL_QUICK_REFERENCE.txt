@@ -1,0 +1,52 @@
+════════════════════════════════════════════════════════════
+  VERCEL DEPLOYMENT - QUICK REFERENCE CARD
+════════════════════════════════════════════════════════════
+
+📋 COPY THESE SETTINGS EXACTLY:
+
+Project Name:
+boomerang
+
+Framework Preset:
+Vite
+
+Root Directory:
+apps/web
+
+Build Command:
+pnpm build
+
+Output Directory:
+dist
+
+Install Command:
+pnpm install
+
+Environment Variable:
+Name:  VITE_API_URL
+Value: http://localhost:3001
+
+════════════════════════════════════════════════════════════
+
+🎯 QUICK STEPS:
+
+1. Login to Vercel with GitHub
+2. Click "Add New" → "Project"
+3. Import "sohansarkar07/boomerang"
+4. Enter settings above
+5. Click "Deploy"
+6. Wait 3-4 minutes
+7. Done! 🎉
+
+════════════════════════════════════════════════════════════
+
+📞 HELP NEEDED?
+
+Just tell me:
+- What step you're on
+- What you see
+- Any errors
+
+I'll help immediately!
+
+════════════════════════════════════════════════════════════

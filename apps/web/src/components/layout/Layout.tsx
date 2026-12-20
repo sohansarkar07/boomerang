@@ -7,7 +7,10 @@ import {
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { useWallet } from '@/lib/wallet-context';
+import { useAuth } from '@/lib/auth-context';
 import { formatPublicKey, isVarialInstalled } from '@/lib/wallet';
+import { UserMenu } from '@/components/UserMenu';
+import { OrganizationSelector } from '@/components/OrganizationSelector';
 import toast from 'react-hot-toast';
 
 const NAV_ITEMS = [
@@ -21,6 +24,7 @@ const NAV_ITEMS = [
 export function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { wallet, usdcBalance, balanceLoading, connect, disconnect, refreshBalance, onTestnet, connecting } = useWallet();
+  const { isAuthenticated } = useAuth();
 
   async function handleConnect() {
     try {
@@ -42,12 +46,7 @@ export function Layout() {
     <aside className="w-60 bg-surface border-r border-border flex flex-col h-full">
       {/* Logo */}
       <div className="h-16 flex items-center px-6 border-b border-border shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 bg-ink rounded-lg flex items-center justify-center">
-            <Shield className="w-4 h-4 text-white" strokeWidth={2.5} />
-          </div>
-          <span className="font-semibold text-sm tracking-tight">Boomerang</span>
-        </div>
+        <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-9 w-auto" />
       </div>
 
       {/* Nav */}
@@ -74,7 +73,17 @@ export function Layout() {
       </nav>
 
       {/* Wallet section */}
-      <div className="p-3 border-t border-border shrink-0">
+      <div className="p-3 border-t border-border shrink-0 space-y-3">
+        {/* Auth section - shown first if authenticated */}
+        {isAuthenticated && (
+          <div className="pb-3 border-b border-border">
+            <div className="mb-2">
+              <OrganizationSelector />
+            </div>
+          </div>
+        )}
+
+        {/* Wallet connection */}
         {wallet.connected ? (
           <div className="space-y-1">
             {/* Network warning if not on testnet */}
@@ -209,22 +218,30 @@ export function Layout() {
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
-          <div className="flex items-center gap-2 ml-3">
-            <div className="w-6 h-6 bg-ink rounded-md flex items-center justify-center">
-              <Shield className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
-            </div>
-            <span className="font-semibold text-sm">Boomerang</span>
+          <div className="ml-3">
+            <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-8 w-auto" />
           </div>
-          {!wallet.connected && (
-            <button
-              onClick={handleConnect}
-              disabled={connecting}
-              className="ml-auto btn-primary text-xs py-1.5 disabled:opacity-60"
-            >
-              {connecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wallet className="w-3.5 h-3.5" />}
-              {connecting ? 'Opening…' : 'Connect'}
-            </button>
-          )}
+          
+          {/* Mobile header right side */}
+          <div className="ml-auto flex items-center gap-2">
+            {isAuthenticated ? (
+              <UserMenu />
+            ) : !wallet.connected ? (
+              <button
+                onClick={handleConnect}
+                disabled={connecting}
+                className="btn-primary text-xs py-1.5 disabled:opacity-60"
+              >
+                {connecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wallet className="w-3.5 h-3.5" />}
+                {connecting ? 'Opening…' : 'Connect'}
+              </button>
+            ) : null}
+          </div>
+        </header>
+
+        {/* Desktop header - add user menu */}
+        <header className="hidden lg:flex h-14 items-center justify-end px-6 border-b border-border bg-surface shrink-0">
+          {isAuthenticated && <UserMenu />}
         </header>
 
         <main className="flex-1 overflow-y-auto">

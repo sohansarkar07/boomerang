@@ -70,15 +70,37 @@ export function DashboardPage() {
     setLoading(true);
     setApiError(null);
 
+    // Add timeout
+    const timeoutId = setTimeout(() => {
+      setLoading(false);
+      setApiError('Request timeout - API server may be slow or unavailable');
+    }, 10000);
+
     Promise.all([
-      api.getDashboard(wallet.publicKey),
-      api.listPayments(wallet.publicKey),
+      api.getDashboard(wallet.publicKey).catch(err => {
+        console.error('[dashboard] Stats error:', err);
+        return { success: false };
+      }),
+      api.listPayments(wallet.publicKey).catch(err => {
+        console.error('[dashboard] Payments error:', err);
+        return { success: false };
+      }),
     ])
       .then(([statsRes, paymentsRes]) => {
+        clearTimeout(timeoutId);
         if (statsRes.success) setStats((statsRes as { success: true; data: DashboardStats }).data);
         if (paymentsRes.success) setPayments((paymentsRes as { success: true; data: Payment[] }).data ?? []);
+        
+        // Set error if both failed
+        if (!statsRes.success && !paymentsRes.success) {
+          setApiError('Could not load data from API server');
+        }
       })
-      .catch(() => setApiError('Could not reach the API server.'))
+      .catch((err) => {
+        clearTimeout(timeoutId);
+        console.error('[dashboard] Load error:', err);
+        setApiError('Could not reach the API server.');
+      })
       .finally(() => setLoading(false));
   }, [wallet.connected, wallet.publicKey]);
 

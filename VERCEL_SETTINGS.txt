@@ -1,0 +1,48 @@
+════════════════════════════════════════════════════════════
+  VERCEL BUILD SETTINGS - Copy These Exactly
+════════════════════════════════════════════════════════════
+
+PROJECT NAME:
+boomerang
+
+FRAMEWORK PRESET:
+Vite
+
+ROOT DIRECTORY:
+apps/web
+
+BUILD COMMAND:
+pnpm build
+
+OUTPUT DIRECTORY:
+dist
+
+INSTALL COMMAND:
+pnpm install
+
+════════════════════════════════════════════════════════════
+  ENVIRONMENT VARIABLES - Add These
+════════════════════════════════════════════════════════════
+
+For now, add this ONE variable:
+
+Name: VITE_API_URL
+Value: http://localhost:3001
+
+(We'll update this after deploying the API)
+
+════════════════════════════════════════════════════════════
+  AFTER CONFIGURATION
+════════════════════════════════════════════════════════════
+
+Click "Deploy" button!
+
+Vercel will:
+1. Install dependencies (takes ~2 mins)
+2. Build your app (takes ~1 min)
+3. Deploy to URL (instant)
+
+You'll get a URL like:
+https://boomerang-xyz123.vercel.app
+
+════════════════════════════════════════════════════════════

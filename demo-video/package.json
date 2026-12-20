@@ -1,0 +1,22 @@
+{
+  "name": "boomerang-demo-video",
+  "version": "1.0.0",
+  "description": "3-minute animated demo video for Boomerang built with Remotion and ElevenLabs",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "build": "remotion render src/index.ts BoomerangDemo out/boomerang-demo-3min.mp4",
+    "audio": "node scripts/generate-elevenlabs-audio.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.234",
+    "@remotion/cli": "^4.0.234",
+    "lucide-react": "^0.460.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "typescript": "^5.6.3"
+  }
+}

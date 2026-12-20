@@ -1,0 +1,51 @@
+════════════════════════════════════════════════════════════
+  🚀 BOOMERANG - ALL SERVERS RUNNING
+════════════════════════════════════════════════════════════
+
+✅ API Server (Backend)
+   URL: http://localhost:3001
+   Status: Running ✓
+   Contract: CDJBCE4MH45BV7KOS4T6ACD5ZQRGR2TE7PEX5FSFGSEJX6EXM47Y5CVO
+   Mode: Real Blockchain ✓
+
+✅ Web App (Frontend)
+   URL: http://localhost:5173  ← OPEN THIS IN BROWSER
+   Status: Running ✓
+
+════════════════════════════════════════════════════════════
+  👉 MAIN URL: http://localhost:5173
+════════════════════════════════════════════════════════════
+
+🧪 Test Payment Flow:
+   1. Open: http://localhost:5173
+   2. Click "Pay" in navigation
+   3. Use test QR: 970436|1234567890|500000|Test
+   4. Click "Pay Now"
+   5. Freighter wallet will open
+   6. Sign the transaction
+   7. You'll get a REAL transaction hash
+   8. Click the hash to view on stellar.expert ✓
+
+📊 Available Pages:
+   • Home: http://localhost:5173/
+   • Pay: http://localhost:5173/pay
+   • Stats: http://localhost:5173/stats
+   • Treasury: http://localhost:5173/treasury
+   • Documentation: http://localhost:5173/documentation
+   • Profile: http://localhost:5173/profile
+   • Payment Tracker: http://localhost:5173/payments/:id/track
+
+🔧 API Endpoints:
+   • Parse QR: http://localhost:3001/api/payments/parse-qr
+   • Get Quote: http://localhost:3001/api/payments/quote
+   • Create Payment: http://localhost:3001/api/payments
+   • Escrow Instructions: http://localhost:3001/api/payments/:id/escrow-instructions
+
+🎯 What You'll See:
+   ✅ Real Stellar blockchain transactions
+   ✅ Real transaction hashes on stellar.expert
+   ✅ Real escrow smart contract invocations
+   ✅ Real USDC token transfers
+   ⚠️ "Simulated" badge for Gaian VND delivery (expected)
+
+════════════════════════════════════════════════════════════

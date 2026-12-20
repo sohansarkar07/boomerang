@@ -52,10 +52,7 @@ export function LandingPageRedesign() {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 transition-opacity hover:opacity-80">
-            <div className="w-10 h-10 bg-black rounded-full flex items-center justify-center">
-              <Shield className="w-5 h-5 text-white" strokeWidth={2.5} />
-            </div>
-            <span className="text-xl font-bold tracking-tight">Boomerang</span>
+            <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-12 w-auto" />
           </Link>
 
           {/* Desktop Nav Links */}
@@ -304,9 +301,7 @@ export function LandingPageRedesign() {
       <section className="py-24 px-6 bg-sheet">
         <div className="max-w-4xl mx-auto text-center">
           <div className="mb-8">
-            <div className="w-20 h-20 bg-lime rounded-full flex items-center justify-center mx-auto mb-6">
-              <Shield className="w-10 h-10 text-black" strokeWidth={2.5} />
-            </div>
+            <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-24 w-auto mx-auto mb-6" />
             <h2 className="heading-xl mb-6">
               Ready to send your first
               <br />
@@ -353,10 +348,7 @@ export function LandingPageRedesign() {
             {/* Brand */}
             <div className="md:col-span-2">
               <Link to="/" className="flex items-center gap-3 mb-4 transition-opacity hover:opacity-80 w-fit">
-                <div className="w-10 h-10 bg-black rounded-full flex items-center justify-center">
-                  <Shield className="w-5 h-5 text-white" strokeWidth={2.5} />
-                </div>
-                <span className="text-xl font-bold">Boomerang</span>
+                <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-12 w-auto" />
               </Link>
               <p className="text-sm text-grey leading-relaxed max-w-sm">
                 Intelligent cross-border payments with conditional escrow and on-chain recovery proof.

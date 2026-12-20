@@ -72,12 +72,7 @@ export function RegisterPageRedesign() {
         
         {/* Logo */}
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 bg-lime rounded-xl flex items-center justify-center">
-              <Shield className="w-7 h-7 text-black" strokeWidth={2.5} />
-            </div>
-            <span className="heading-lg text-white">BOOMERANG</span>
-          </div>
+          <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-12 w-auto mb-6" />
           <p className="body-lg text-white/70 max-w-md">
             Institutional Treasury Platform
           </p>

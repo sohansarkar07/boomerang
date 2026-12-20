@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Clearing Session...</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .container {
+      background: white;
+      padding: 3rem;
+      border-radius: 1rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+      max-width: 400px;
+    }
+    h1 { margin: 0 0 1rem 0; color: #1a202c; }
+    p { color: #4a5568; margin: 0 0 1.5rem 0; }
+    .spinner {
+      border: 3px solid #e2e8f0;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 0.75rem 2rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .btn:hover { background: #5a67d8; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="spinner"></div>
+    <h1>Clearing Session Data</h1>
+    <p>Removing invalid authentication tokens...</p>
+    <button class="btn" onclick="clearAndRedirect()">Continue to Login</button>
+  </div>
+
+  <script>
+    function clearAndRedirect() {
+      // Clear all session data
+      sessionStorage.clear();
+      localStorage.removeItem('current_organization_id');
+      localStorage.removeItem('auth_token');
+      
+      // Clear any cookies
+      document.cookie.split(";").forEach(function(c) { 
+        document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+      });
+      
+      // Redirect to login
+      window.location.href = '/login';
+    }
+    
+    // Auto-clear after 2 seconds
+    setTimeout(clearAndRedirect, 2000);
+  </script>
+</body>
+</html>
