@@ -1,8 +1,25 @@
 import { config } from 'dotenv';
-import { resolve } from 'path';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
 
-// Load .env from project root (two levels up from this file)
-config({ path: resolve(__dirname, '../../../.env') });
+// Load .env from project root
+// Try multiple paths to ensure we find it
+const envPaths = [
+  resolve(process.cwd(), '.env'),  // Project root when running from monorepo root
+  resolve(process.cwd(), '../../.env'),  // When running from apps/api
+  'D:\\Boomerang\\.env'  // Absolute fallback
+];
+
+for (const envPath of envPaths) {
+  const result = config({ path: envPath });
+  if (!result.error) {
+    console.log('[env] Loaded .env from:', envPath);
+    break;
+  }
+}
+
+// Log DATABASE_URL status (without exposing the actual value)
+console.log('[env] DATABASE_URL present:', !!process.env.DATABASE_URL);
 
 import express from 'express';
 import cors from 'cors';

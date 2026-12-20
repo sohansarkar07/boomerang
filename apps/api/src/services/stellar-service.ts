@@ -47,6 +47,7 @@ export async function buildDepositInstructions(params: {
 
   if (!contractId) {
     // Stub — no contract deployed yet
+    console.log('[stellar-service] No ESCROW_CONTRACT_ID set, returning stub');
     return {
       contractId: 'NOT_DEPLOYED',
       paymentIntentId: params.paymentId,
@@ -56,8 +57,15 @@ export async function buildDepositInstructions(params: {
     };
   }
 
+  console.log('[stellar-service] ESCROW_CONTRACT_ID is set:', contractId);
+  console.log('[stellar-service] Calling getEscrowClient()...');
+  
   const client = await getEscrowClient();
+  
+  console.log('[stellar-service] getEscrowClient() returned:', client ? 'SUCCESS' : 'NULL');
+  
   if (!client) {
+    console.error('[stellar-service] Escrow client is null, returning stub with isLive=false');
     return {
       contractId,
       paymentIntentId: params.paymentId,

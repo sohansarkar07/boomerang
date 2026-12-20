@@ -4,7 +4,7 @@
  * User authentication with email and password.
  */
 
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth-context';
 import { cn } from '../lib/cn';
@@ -13,6 +13,15 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login, isLoading, error, clearError } = useAuth();
+
+  // Clear any expired session on mount
+  useEffect(() => {
+    console.log('[login] Clearing any expired session tokens');
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('current_organization_id');
+    sessionStorage.clear();
+    clearError();
+  }, [clearError]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

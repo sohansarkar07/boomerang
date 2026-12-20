@@ -5,6 +5,32 @@
  * in development mode with hot reload.
  */
 
+// CRITICAL: Load .env BEFORE importing PrismaClient
+import { config } from 'dotenv';
+import { resolve } from 'path';
+
+// Try multiple paths to find .env
+if (!process.env.DATABASE_URL) {
+  const envPaths = [
+    resolve(process.cwd(), '.env'),
+    resolve(process.cwd(), '../../.env'),
+    'D:\\Boomerang\\.env'
+  ];
+  
+  for (const envPath of envPaths) {
+    const result = config({ path: envPath });
+    if (!result.error && process.env.DATABASE_URL) {
+      console.log('[prisma] Loaded DATABASE_URL from:', envPath);
+      break;
+    }
+  }
+  
+  if (!process.env.DATABASE_URL) {
+    console.error('[prisma] CRITICAL: DATABASE_URL not found in environment!');
+    console.error('[prisma] Tried paths:', envPaths);
+  }
+}
+
 import { PrismaClient } from '@prisma/client';
 
 declare global {

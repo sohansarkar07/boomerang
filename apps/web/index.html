@@ -9,6 +9,27 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Clear expired session IMMEDIATELY if on login page
+      if (window.location.pathname.includes('/login') || window.location.pathname === '/') {
+        const token = localStorage.getItem('auth_token');
+        if (token) {
+          console.log('[session] Clearing old session on login page load');
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('current_organization_id');
+          sessionStorage.clear();
+        }
+      }
+      
+      // Add helper function to window for manual clearing
+      window.clearSession = function() {
+        console.log('[session] Manually clearing session...');
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.reload();
+      };
+      console.log('[session] Helper loaded. Type clearSession() to clear session manually.');
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
