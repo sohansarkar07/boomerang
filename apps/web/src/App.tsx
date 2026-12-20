@@ -22,6 +22,7 @@ import { PassportPage } from './pages/PassportPage';
 import { PassportPageRedesign } from './pages/PassportPage.redesign';
 import { DemoPage } from './pages/DemoPage';
 import { InstitutionalPage } from './pages/InstitutionalPage';
+import { InstitutionalPageRedesign } from './pages/InstitutionalPage.redesign';
 import { SetupPage } from './pages/SetupPage';
 import { SetupPageRedesign } from './pages/SetupPage.redesign';
 import { ProfilePage } from './pages/ProfilePage';
@@ -95,7 +96,7 @@ export default function App() {
         {/* Institutional treasury - requires auth AND organization */}
         <Route path="/institutional" element={
           <ProtectedRoute requireOrganization>
-            <InstitutionalPage />
+            <InstitutionalPageRedesign />
           </ProtectedRoute>
         } />
         
