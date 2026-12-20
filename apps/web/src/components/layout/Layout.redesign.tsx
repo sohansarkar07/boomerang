@@ -63,7 +63,7 @@ export function LayoutRedesign() {
     <aside className="w-64 bg-black text-white flex flex-col h-full">
       {/* Logo */}
       <div className="h-16 flex items-center px-6 border-b border-white/10 shrink-0">
-        <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-10 w-auto" />
+        <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-12 w-auto" />
       </div>
 
       {/* Nav */}
@@ -228,7 +228,7 @@ export function LayoutRedesign() {
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
             <div className="ml-4">
-              <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-9 w-auto" />
+              <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-10 w-auto" />
             </div>
             
             {isAuthenticated && (

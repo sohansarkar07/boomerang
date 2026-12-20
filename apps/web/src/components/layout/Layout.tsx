@@ -46,7 +46,7 @@ export function Layout() {
     <aside className="w-60 bg-surface border-r border-border flex flex-col h-full">
       {/* Logo */}
       <div className="h-16 flex items-center px-6 border-b border-border shrink-0">
-        <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-9 w-auto" />
+        <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-11 w-auto" />
       </div>
 
       {/* Nav */}
@@ -219,7 +219,7 @@ export function Layout() {
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <div className="ml-3">
-            <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-8 w-auto" />
+            <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-9 w-auto" />
           </div>
           
           {/* Mobile header right side */}

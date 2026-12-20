@@ -34,7 +34,7 @@ export function LayoutPolished() {
       {/* Logo Block - 72px tall */}
       <div className="h-[72px] flex items-center px-6 shrink-0">
         <NavLink to="/" className="transition-opacity hover:opacity-80">
-          <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-10 w-auto" />
+          <img src="/boomerang-logo.jpg" alt="Boomerang" className="h-12 w-auto" />
         </NavLink>
       </div>
 
