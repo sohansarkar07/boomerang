@@ -56,6 +56,29 @@
   --shadow-glow: 0 0 24px rgba(198, 255, 0, 0.3);
 }
 
+/* ============================================
+   Animations
+   ============================================ */
+
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-left {
+  animation: scroll-left 30s linear infinite;
+  display: flex;
+  width: fit-content;
+}
+
+.animate-scroll-left:hover {
+  animation-play-state: paused;
+}
+
 /* Reset and base styles */
 .institutional-treasury-redesign {
   font-family: var(--font-primary);
