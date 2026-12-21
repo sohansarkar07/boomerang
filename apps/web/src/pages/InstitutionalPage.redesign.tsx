@@ -57,6 +57,7 @@ export function InstitutionalPageRedesign() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showWithdrawalModal, setShowWithdrawalModal] = useState(false);
   const [creating, setCreating] = useState(false);
   const [newWalletName, setNewWalletName] = useState('');
   const [syncing, setSyncing] = useState(false);
@@ -466,8 +467,19 @@ export function InstitutionalPageRedesign() {
           {/* Quick Actions - Stack on mobile */}
           <div className="lg:col-span-5 grid grid-cols-2 gap-3 md:gap-4">
             <button 
-              onClick={() => setShowCreateModal(true)}
-              className="h-[120px] rounded-[24px] flex flex-col items-center justify-center gap-3 transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-98 focus:outline-none focus:ring-2 focus:ring-[#3FB950] focus:ring-offset-2"
+              onClick={() => {
+                if (!selectedWallet) {
+                  toast.error('Please select a wallet first');
+                  return;
+                }
+                if (parseFloat(balance.usdc) === 0) {
+                  toast.error('Wallet balance is 0. Please fund your wallet first.');
+                  return;
+                }
+                setShowWithdrawalModal(true);
+              }}
+              disabled={!selectedWallet || parseFloat(balance.usdc) === 0}
+              className="h-[120px] rounded-[24px] flex flex-col items-center justify-center gap-3 transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-98 focus:outline-none focus:ring-2 focus:ring-[#3FB950] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ background: 'linear-gradient(135deg, #0B1F12 0%, #1F6B3A 100%)' }}
             >
               <div 
@@ -721,6 +733,129 @@ export function InstitutionalPageRedesign() {
                       Create Wallet
                     </>
                   )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Withdrawal Modal */}
+      {showWithdrawalModal && selectedWallet && token && currentOrganization && (
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          style={{ background: 'rgba(0,0,0,0.6)' }}
+          onClick={() => setShowWithdrawalModal(false)}
+        >
+          <div 
+            className="max-w-md w-full rounded-[28px] p-6 md:p-8"
+            style={{ background: 'white' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold" style={{ letterSpacing: '-0.01em', color: '#111' }}>
+                Send Payment
+              </h2>
+              <button
+                onClick={() => setShowWithdrawalModal(false)}
+                className="w-8 h-8 rounded-full flex items-center justify-center transition-all hover:bg-[#F3F5EF] focus:outline-none focus:ring-2 focus:ring-[#3FB950]"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" style={{ color: '#7A7F7A' }} />
+              </button>
+            </div>
+
+            <div className="mb-6 p-4 rounded-2xl" style={{ background: '#F3F5EF' }}>
+              <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: '#7A7F7A' }}>
+                FROM WALLET
+              </p>
+              <p className="text-sm font-semibold" style={{ color: '#111' }}>
+                {selectedWallet.name}
+              </p>
+              <p className="text-xs font-mono mt-1" style={{ color: '#7A7F7A' }}>
+                {selectedWallet.stellarPublicKey?.slice(0, 8)}...{selectedWallet.stellarPublicKey?.slice(-8)}
+              </p>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-2xl font-bold tabular-nums" style={{ color: '#111' }}>
+                  {parseFloat(balance.usdc).toFixed(2)}
+                </span>
+                <span className="text-sm font-medium" style={{ color: '#7A7F7A' }}>USDC available</span>
+              </div>
+            </div>
+
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              toast.success('Withdrawal feature coming soon! Connect with Fystack MPC for multi-sig approvals.');
+              setShowWithdrawalModal(false);
+            }}>
+              <div className="space-y-4 mb-6">
+                <div>
+                  <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: '#7A7F7A' }}>
+                    Recipient Address
+                  </label>
+                  <input
+                    type="text"
+                    className="w-full px-4 py-3 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#3FB950]"
+                    style={{ background: '#F3F5EF', border: '1px solid rgba(0,0,0,0.06)', color: '#111' }}
+                    placeholder="GXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: '#7A7F7A' }}>
+                    Amount (USDC)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max={balance.usdc}
+                    className="w-full px-4 py-3 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#3FB950]"
+                    style={{ background: '#F3F5EF', border: '1px solid rgba(0,0,0,0.06)', color: '#111' }}
+                    placeholder="0.00"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold uppercase tracking-wider mb-2 block" style={{ color: '#7A7F7A' }}>
+                    Notes (Optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    className="w-full px-4 py-3 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#3FB950]"
+                    style={{ background: '#F3F5EF', border: '1px solid rgba(0,0,0,0.06)', color: '#111' }}
+                    placeholder="Payment reference or memo..."
+                  />
+                </div>
+              </div>
+
+              <div className="mb-6 p-4 rounded-2xl" style={{ background: '#FFF4E6', border: '1px solid rgba(255,152,0,0.2)' }}>
+                <div className="flex items-start gap-2 text-xs" style={{ color: '#E65100' }}>
+                  <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                  <p>
+                    <strong>Multi-signature required:</strong> This transaction will require approval from authorized signers before execution.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowWithdrawalModal(false)}
+                  className="flex-1 px-5 py-3 rounded-full font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#3FB950] focus:ring-offset-2"
+                  style={{ background: '#F3F5EF', color: '#111' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#3FB950] focus:ring-offset-2"
+                  style={{ background: '#111', color: 'white' }}
+                >
+                  <ArrowUpRight className="w-4 h-4" />
+                  Send Payment
                 </button>
               </div>
             </form>
