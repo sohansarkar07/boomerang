@@ -49,6 +49,9 @@ import { startMpcApprovalPoller } from './services/mpc-approval-poller';
 const app = express();
 const PORT = process.env.API_PORT ?? 3001;
 
+// Trust proxy - Required for Render.com and other reverse proxies
+app.set('trust proxy', 1);
+
 // Security
 app.use(helmet());
 
