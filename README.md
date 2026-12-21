@@ -17,15 +17,15 @@
 ![Stellar](https://img.shields.io/badge/Stellar-Blockchain-red?logo=stellar&logoColor=white)
 ![Soroban](https://img.shields.io/badge/Soroban-Smart%20Contracts-blue?logo=stellar&logoColor=white)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js&logoColor=white)
-![GROQ AI](https://img.shields.io/badge/GROQ-AI-green?logo=ai&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Database-green?logo=supabase&logoColor=white)
+![Gaian](https://img.shields.io/badge/Gaian-Payout%20Provider-green?logo=bank&logoColor=white)
+![Fystack](https://img.shields.io/badge/Fystack-MPC%20Wallet-purple?logo=wallet&logoColor=white)
 ![CI/CD](https://img.shields.io/badge/CI%2FCD-Passing-brightgreen?logo=github-actions&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 ![Blue Belt](https://img.shields.io/badge/Level-BLUE%20BELT-blue?style=flat-square)
 
 ---
 
-📖 [**Demo Video**](#) • [**Problem**](#-problem) • [**Solution**](#-solution) • [**Architecture**](#-architecture) • [**AI Fraud Engine**](#-ai-fraud-engine) • [**Blockchain**](#-blockchain) • [**Database Schema**](#-database-schema) • [**User Flow**](#-user-flow) • [**Product Iteration**](#-product-iteration) • [**Roadmap**](#-roadmap) • [**Setup**](#-quick-start)
+📖 [**Demo Video**](#) • [**Problem**](#-problem) • [**Solution**](#-solution) • [**Architecture**](#-architecture) • [**Blockchain**](#-blockchain) • [**Database Schema**](#-database-schema) • [**User Flow**](#-user-flow) • [**Product Iteration**](#-product-iteration) • [**Roadmap**](#-roadmap) • [**Setup**](#-quick-start)
 
 ---
 
@@ -40,10 +40,10 @@ Unlike simple payment processors, BOOMERANG is a **complete payment recovery eco
 | Capability | Description |
 |-----------|-------------|
 | **Conditional Escrow** | Soroban smart contracts lock USDC until payout success is cryptographically verified |
-| **AI Recovery Engine** | GROQ-powered classifier analyzes provider responses and determines safe retry strategies |
+| **Payment Recovery Engine** | Deterministic classifier analyzes Gaian provider responses and determines safe retry strategies |
 | **Blockchain Ledger** | SHA256 evidence hashes stored immutably on Stellar for dispute resolution |
 | **Recovery Passport** | Users own a portable, shareable digital proof of every payment outcome |
-| **Provider Analytics** | Real-time reliability scoring helps route payments through most trusted providers |
+| **Provider Analytics** | Real-time reliability scoring tracks Gaian and Fystack performance |
 | **Safe Retry System** | Intelligent retry logic prevents double-payments while maximizing success rates |
 
 Give it a payment — and within seconds it tells you: *Real or Failed, and who caused it, and when, and whether the payout provider is trusted.*
@@ -56,14 +56,14 @@ Cross-border payments face critical challenges:
 - **No Recovery**: Traditional systems lack intelligent retry mechanisms
 - **Trust Issues**: No cryptographic proof of payment outcomes
 
-## ✨ Solution
+## Solution
 
 Boomerang provides:
 - **Smart Escrow**: Soroban-based conditional escrow with 19 security tests
-- **AI Recovery Engine**: GROQ-powered fraud detection and payment classification
+- **Recovery Engine**: Deterministic classifier for Gaian payout status analysis
 - **Cryptographic Proof**: Evidence anchored on Stellar blockchain
 - **Safe Retries**: Intelligent retry mechanism that never double-pays
-- **Provider Analytics**: Track reliability across payout providers
+- **Provider Analytics**: Track reliability across Gaian and Fystack
 
 ## 🏗️ Architecture
 
@@ -89,14 +89,6 @@ Boomerang provides:
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed architecture documentation.
-
-## 🤖 AI Fraud Engine
-
-Powered by GROQ AI for real-time payment analysis:
-- **Transaction Pattern Analysis**: Detects suspicious payment behavior
-- **Provider Response Classification**: Interprets ambiguous payout statuses
-- **Risk Scoring**: Evaluates transaction risk in real-time
-- **Evidence Analysis**: Verifies cryptographic proof validity
 
 ## ⛓️ Blockchain
 
@@ -289,12 +281,11 @@ scripts\deploy-contract.bat
 
 MIT License - see [LICENSE](LICENSE) for details
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Stellar Foundation for Soroban smart contracts
-- Gaian for payout provider simulation
-- Fystack for MPC wallet integration
-- GROQ AI for fraud detection engine
+- Gaian for local currency payout provider integration
+- Fystack for MPC institutional wallet solution
 
 ---
 
