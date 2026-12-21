@@ -933,6 +933,121 @@ scripts\build-contract.bat
 scripts\deploy-contract.bat
 ```
 
+### Institutional Treasury Wallet Setup
+
+For institutional treasury wallets to interact with the escrow contract, they must establish a **USDC trustline** on Stellar testnet.
+
+#### Step 1: Create Trustline for USDC
+
+```bash
+# Install Stellar CLI (if not already installed)
+npm install -g @stellar/cli
+
+# Create trustline to USDC issuer
+stellar account trust-asset \
+  --source-account YOUR_TREASURY_ACCOUNT \
+  --asset USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 \
+  --network testnet
+```
+
+**USDC Issuer on Stellar Testnet:**
+```
+GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
+```
+
+#### Step 2: Fund Treasury Wallet with USDC
+
+**Option A: Use Stellar Laboratory (Testnet)**
+
+1. Go to: https://laboratory.stellar.org/#?network=test
+2. Navigate to **"Create Transaction"** → **"Payment"**
+3. Fill in:
+   - **Destination:** Your treasury wallet address
+   - **Asset:** USDC (Custom asset)
+   - **Issuer:** `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`
+   - **Amount:** 10000 (10,000 USDC for testing)
+4. Sign with the USDC issuer's secret key (testnet friendbot provides test USDC)
+
+**Option B: Use Stellar CLI**
+
+```bash
+# Send USDC to treasury wallet
+stellar payment send \
+  --source-account USDC_ISSUER_ACCOUNT \
+  --destination YOUR_TREASURY_ADDRESS \
+  --asset USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 \
+  --amount 10000 \
+  --network testnet
+```
+
+**Option C: Use Friendbot for Test USDC**
+
+```bash
+# Fund account with XLM first
+curl "https://friendbot.stellar.org?addr=YOUR_TREASURY_ADDRESS"
+
+# Request test USDC from faucet (if available)
+# Note: Check Stellar Discord for testnet USDC faucet availability
+```
+
+#### Step 3: Verify Trustline and Balance
+
+```bash
+# Check account balances
+stellar account info \
+  --address YOUR_TREASURY_ADDRESS \
+  --network testnet
+```
+
+**Expected output:**
+```json
+{
+  "balances": [
+    {
+      "asset_code": "USDC",
+      "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "balance": "10000.0000000"
+    },
+    {
+      "asset_type": "native",
+      "balance": "100.0000000"
+    }
+  ]
+}
+```
+
+#### Step 4: Configure Backend Environment
+
+Add your funded treasury account to `.env`:
+
+```bash
+# Backend verifier keypair (Stellar G.../S... pair)
+VERIFIER_PUBLIC_KEY=YOUR_TREASURY_PUBLIC_KEY
+VERIFIER_SECRET_KEY=YOUR_TREASURY_SECRET_KEY
+```
+
+#### Troubleshooting
+
+**Error: "trustline does not exist"**
+- **Cause:** Treasury wallet hasn't established USDC trustline
+- **Fix:** Run Step 1 to create trustline
+
+**Error: "insufficient balance"**
+- **Cause:** Treasury wallet has no USDC
+- **Fix:** Run Step 2 to fund with USDC
+
+**Error: "op_no_trust"**
+- **Cause:** Recipient wallet (payer) hasn't established USDC trustline
+- **Fix:** Payers must also create USDC trustline before receiving funds
+
+#### Production Considerations
+
+For **mainnet** deployment:
+- Use **Circle's USDC issuer**: `GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN`
+- Implement proper key management (HSM, KMS, or Fystack MPC)
+- Never expose secret keys in environment variables or logs
+- Use multi-signature accounts for institutional custody
+
 ## 🧪 Test results
 
 | Layer | Tests | Status |
