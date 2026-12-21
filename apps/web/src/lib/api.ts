@@ -5,6 +5,15 @@
 
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
+// Log the API base URL on startup (helps with debugging deployment issues)
+console.log('[api] Using API base URL:', BASE);
+console.log('[api] Environment:', import.meta.env.MODE);
+
+if (typeof window !== 'undefined') {
+  // Make BASE available in browser console for debugging
+  (window as any).__API_BASE__ = BASE;
+}
+
 interface RequestOptions extends RequestInit {
   token?: string | null;
   organizationId?: string | null;

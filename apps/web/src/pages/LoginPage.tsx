@@ -14,14 +14,19 @@ export function LoginPage() {
   const location = useLocation();
   const { login, isLoading, error, clearError } = useAuth();
 
+  // Debug: Show API URL in development
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+  const isDev = import.meta.env.DEV;
+
   // Clear any expired session on mount
   useEffect(() => {
     console.log('[login] Clearing any expired session tokens');
+    console.log('[login] API URL:', apiUrl);
     localStorage.removeItem('auth_token');
     localStorage.removeItem('current_organization_id');
     sessionStorage.clear();
     clearError();
-  }, [clearError]);
+  }, [clearError, apiUrl]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -57,6 +62,15 @@ export function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 px-4">
       <div className="w-full max-w-md">
+        {/* Debug Banner - Only show if using localhost */}
+        {apiUrl.includes('localhost') && (
+          <div className="mb-4 p-3 rounded-lg bg-yellow-50 border border-yellow-200">
+            <p className="text-xs text-yellow-800 text-center">
+              ⚠️ API: {apiUrl} (Set VITE_API_URL env var in Vercel)
+            </p>
+          </div>
+        )}
+
         {/* Logo/Brand */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
