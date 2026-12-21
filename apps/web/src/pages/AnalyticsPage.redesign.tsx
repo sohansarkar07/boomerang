@@ -16,6 +16,8 @@ import { useAuth } from '@/lib/auth-context';
 import { useWallet } from '@/lib/wallet-context';
 import '../styles/institutional-redesign.css';
 
+const BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
 interface Payment {
   id: string;
   state: string;
@@ -51,7 +53,8 @@ export function AnalyticsPageRedesign() {
       
       // Fetch analytics data
       const analyticsRes = await fetch(
-        `http://localhost:3001/api/analytics/dashboard${wallet.publicKey ? `?walletAddress=${wallet.publicKey}` : ''}`
+        `${BASE}/api/analytics/dashboard${wallet.publicKey ? `?walletAddress=${wallet.publicKey}` : ''}`,
+        { credentials: 'include' }
       );
       const analyticsData = await analyticsRes.json();
       if (analyticsData.success) {
@@ -61,7 +64,8 @@ export function AnalyticsPageRedesign() {
       // Fetch payment history if user has wallet
       if (wallet.publicKey) {
         const paymentsRes = await fetch(
-          `http://localhost:3001/api/payments?walletAddress=${wallet.publicKey}`
+          `${BASE}/api/payments?walletAddress=${wallet.publicKey}`,
+          { credentials: 'include' }
         );
         const paymentsData = await paymentsRes.json();
         if (paymentsData.success) {
