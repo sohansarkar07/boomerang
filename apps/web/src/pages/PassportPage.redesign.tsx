@@ -13,6 +13,8 @@ import {
 import { cn } from '@/lib/cn';
 import '../styles/institutional-redesign.css';
 
+const BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
 interface PassportData {
   bundle: Record<string, unknown>;
   evidenceHash: string;
@@ -30,7 +32,9 @@ export function PassportPageRedesign() {
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch(`/api/passports/payments/${id}/passport`);
+        const res = await fetch(`${BASE}/api/passports/payments/${id}/passport`, {
+          credentials: 'include',
+        });
         if (res.ok) {
           const d = await res.json();
           setData(d.data);
