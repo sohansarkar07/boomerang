@@ -13,8 +13,7 @@
 [![DEMO VIDEO](https://img.shields.io/badge/📺-DEMO%20VIDEO-red?style=for-the-badge&logo=youtube)](https://youtube.com) 
 [![PPT PRESENTATION](https://img.shields.io/badge/📊-PPT%20PRESENTATION-yellow?style=for-the-badge&logo=googledrive)](https://drive.google.com)
 
-[![USER FEEDBACK FORM](https://img.shields.io/badge/📝-USER%20FEEDBACK%20FORM-blue?style=for-the-badge&logo=googleforms)](https://forms.google.com) 
-[![USER RESPONSES SHEET](https://img.shields.io/badge/📈-USER%20RESPONSES%20SHEET-green?style=for-the-badge&logo=googlesheets)](https://docs.google.com)
+[![USER FEEDBACK FORM](https://img.shields.io/badge/📝-USER%20FEEDBACK%20FORM-blue?style=for-the-badge&logo=googleforms)](https://forms.google.com)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-91%25-3178C6?logo=typescript&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-Smart%20Contracts-orange?logo=rust&logoColor=white)
