@@ -74,15 +74,9 @@ export async function buildDepositInstructions(params: {
   }
 
   if (!contractId) {
-    // Stub — no contract deployed yet
-    process.stdout.write('[stellar-service] NO CONTRACT ID - returning NOT_DEPLOYED stub\n');
-    return {
-      contractId: 'NOT_DEPLOYED',
-      paymentIntentId: params.paymentId,
-      usdcAmount: params.usdcAmountUsdc,
-      unsignedXdr: '',
-      isLive: false,
-    };
+    // FORCE ERROR INSTEAD OF STUB
+    process.stdout.write('[stellar-service] !!!!! ERROR: NO CONTRACT ID SET !!!!!\n');
+    throw new Error('ESCROW_CONTRACT_ID environment variable is not set. Cannot create real on-chain transactions.');
   }
 
   process.stdout.write(`[stellar-service] Contract ID is set: ${contractId}\n`);
@@ -93,14 +87,9 @@ export async function buildDepositInstructions(params: {
   process.stdout.write(`[stellar-service] getEscrowClient() returned: ${client ? 'SUCCESS (not null)' : 'NULL (failed)'}\n`);
   
   if (!client) {
-    process.stdout.write('[stellar-service] ERROR: Escrow client is null, returning stub\n');
-    return {
-      contractId,
-      paymentIntentId: params.paymentId,
-      usdcAmount: params.usdcAmountUsdc,
-      unsignedXdr: '',
-      isLive: false,
-    };
+    // FORCE ERROR INSTEAD OF STUB
+    process.stdout.write('[stellar-service] !!!!! ERROR: Escrow client is NULL !!!!!\n');
+    throw new Error('Failed to initialize Stellar escrow client. Check ESCROW_CONTRACT_ID and VERIFIER_SECRET_KEY environment variables.');
   }
 
   // Convert decimal USDC to Stellar stroop units (7 decimal places)
@@ -136,15 +125,8 @@ export async function buildDepositInstructions(params: {
       process.stdout.write(`[stellar-service] Error stack:\n${error.stack}\n`);
     }
     
-    // Return stub instead of crashing
-    return {
-      contractId,
-      paymentIntentId: params.paymentId,
-      usdcAmount: params.usdcAmountUsdc,
-      unsignedXdr: '',
-      isLive: false,
-      error: error instanceof Error ? error.message : String(error),
-    } as any;
+    // RE-THROW THE ERROR INSTEAD OF RETURNING STUB
+    throw error;
   }
 }
 
