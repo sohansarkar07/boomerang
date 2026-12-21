@@ -47,14 +47,6 @@ Unlike simple payment processors, BOOMERANG is a **complete payment recovery eco
 
 Give it a payment — and within seconds it tells you: *Real or Failed, and who caused it, and when, and whether the payout provider is trusted.*
 
-## 🎯 Problem
-
-Cross-border payments face critical challenges:
-- **Payment Failures**: 15-30% of international transfers fail or timeout
-- **Fund Loss**: Unclear outcomes lead to double-payments or lost funds
-- **No Recovery**: Traditional systems lack intelligent retry mechanisms
-- **Trust Issues**: No cryptographic proof of payment outcomes
-
 ## 🔴 Problem Statement
 
 The global cross-border payment system is fundamentally broken. Here is the scale of the crisis:
@@ -94,55 +86,131 @@ BOOMERANG solves each problem with a targeted, elegantly designed infrastructure
 
 ### The BOOMERANG Difference
 
-**Traditional System:**
-```
-Payment Request
-    ↓
-Provider API (black box)
-    ↓
-"PENDING" / "TIMEOUT" / "UNKNOWN"
-    ↓
-Manual investigation (7-14 days)
-    ↓
-❌ User loses trust, funds stuck
-```
-
-**BOOMERANG System:**
-```
-Payment Request
-    ↓
-Soroban Escrow (USDC locked)
-    ↓
-Provider API (Gaian/Fystack)
-    ↓
-Recovery Classifier (deterministic logic)
-    ↓
-Evidence Hash → Stellar Anchor
-    ↓
-✅ Cryptographically verified outcome (seconds)
+```mermaid
+graph LR
+    subgraph Traditional["❌ Traditional System"]
+        A1[Payment Request] --> B1[Provider API<br/>Black Box]
+        B1 --> C1["PENDING / TIMEOUT<br/>UNKNOWN"]
+        C1 --> D1[Manual Investigation<br/>7-14 days]
+        D1 --> E1[❌ User Loses Trust<br/>Funds Stuck]
+    end
+    
+    subgraph Boomerang["✅ BOOMERANG System"]
+        A2[Payment Request] --> B2[Soroban Escrow<br/>USDC Locked]
+        B2 --> C2[Provider API<br/>Gaian/Fystack]
+        C2 --> D2[Recovery Classifier<br/>Deterministic Logic]
+        D2 --> E2[Evidence Hash<br/>Stellar Anchor]
+        E2 --> F2[✅ Verified Outcome<br/>Seconds]
+    end
 ```
 
-## 🏗️ Architecture
+## 🏗️ System Architecture
 
+```mermaid
+graph TD
+    User[User Wallet<br/>Freighter/Varial] -->|1. Connect & Sign| Frontend[BOOMERANG Frontend<br/>Next.js]
+    Frontend -->|2. Create Payment Intent| Backend[BOOMERANG Backend<br/>Express API]
+    
+    Backend -->|3. Build Escrow TX| Soroban[Soroban Escrow Contract<br/>USDC Locked]
+    User -->|4. Sign & Submit TX| Soroban
+    
+    Soroban -->|5. Escrow Created| Backend
+    Backend -->|6. Initiate Payout| Gaian[Gaian Payout API<br/>Local Currency]
+    
+    Gaian -->|7. Status Response| Backend
+    Backend -->|8. Classify Outcome| Classifier[Recovery Classifier<br/>Deterministic Logic]
+    
+    Classifier -->|9a. SUCCESS| SettleSuccess[settle_success]
+    Classifier -->|9b. FAILED| SettleRefund[settle_refund]
+    Classifier -->|9c. TIMEOUT| RetryEngine[Safe Retry Engine]
+    
+    SettleSuccess -->|10. Release USDC| Soroban
+    SettleRefund -->|10. Refund USDC| Soroban
+    RetryEngine -->|10. Try Fystack| Fystack[Fystack MPC Wallet<br/>Alternative Provider]
+    
+    Backend -->|11. Evidence Hash| Stellar[Stellar Ledger<br/>Immutable Anchor]
+    Backend -->|12. Update Status| DB[(PostgreSQL<br/>Payment Records)]
+    
+    DB -->|13. Recovery Passport| Frontend
+    Frontend -->|14. Display Proof| User
+    
+    style Soroban fill:#e1f5ff
+    style Gaian fill:#d4edda
+    style Fystack fill:#e7d4f5
+    style Classifier fill:#fff3cd
+    style Stellar fill:#ffeaa7
 ```
-┌─────────────┐    USDC     ┌──────────────┐
-│   Payer     │─────────────▶│   Soroban    │
-│  (Stellar)  │             │   Escrow     │
-└─────────────┘             └──────────────┘
-                                    │
-                                    │ Conditional Release
-                                    ▼
-                            ┌──────────────┐
-                            │  Boomerang   │
-                            │   Backend    │
-                            └──────────────┘
-                                    │
-                        ┌───────────┼───────────┐
-                        ▼           ▼           ▼
-                   ┌────────┐  ┌────────┐  ┌────────┐
-                   │ Gaian  │  │Fystack │  │Provider│
-                   │ Payout │  │   MPC  │  │   N... │
-                   └────────┘  └────────┘  └────────┘
+
+## Gaian Payment Pipeline
+
+```mermaid
+sequenceDiagram
+    participant Backend as BOOMERANG Backend
+    participant Gaian as Gaian Payout API
+    participant Classifier as Recovery Classifier
+    participant Soroban as Soroban Escrow
+    participant Retry as Safe Retry Engine
+    
+    Backend->>Gaian: POST /payouts<br/>{amount, recipient, idempotencyKey}
+    
+    alt Scenario 1: Instant Success
+        Gaian-->>Backend: {status: "SUCCESS", txId: "GN123"}
+        Backend->>Classifier: Analyze(SUCCESS)
+        Classifier->>Soroban: settle_success(intent_hash, evidence_hash)
+        Soroban-->>Backend: USDC Released ✅
+    end
+    
+    alt Scenario 2: Invalid Account
+        Gaian-->>Backend: {status: "FAILED_INVALID_ACCOUNT"}
+        Backend->>Classifier: Analyze(FAILED_INVALID_ACCOUNT)
+        Classifier->>Soroban: settle_refund(intent_hash, evidence_hash)
+        Soroban-->>Backend: USDC Refunded 🔄
+    end
+    
+    alt Scenario 3: Network Timeout
+        Gaian-->>Backend: {status: "TIMEOUT"}
+        Backend->>Classifier: Analyze(TIMEOUT)
+        Classifier->>Retry: Trigger Safe Retry
+        Retry->>Gaian: Retry with delay (exponential backoff)
+        Gaian-->>Retry: {status: "SUCCESS"}
+        Retry->>Soroban: settle_success(intent_hash, evidence_hash)
+    end
+    
+    alt Scenario 4: Provider Maintenance
+        Gaian-->>Backend: {status: "SERVICE_UNAVAILABLE"}
+        Backend->>Classifier: Analyze(SERVICE_UNAVAILABLE)
+        Classifier->>Retry: Try Alternative Provider
+        Retry->>Backend: Route to Fystack
+    end
+```
+
+## Fystack MPC Wallet Pipeline
+
+```mermaid
+sequenceDiagram
+    participant Backend as BOOMERANG Backend
+    participant Fystack as Fystack MPC API
+    participant Signer1 as Signer 1 (Backend)
+    participant Signer2 as Signer 2 (Approver)
+    participant Soroban as Soroban Network
+    
+    Backend->>Fystack: Create Settlement TX<br/>settle_success(intent_hash)
+    Fystack->>Fystack: Generate MPC Signature Request
+    
+    Fystack->>Signer1: Request Signature Share 1
+    Fystack->>Signer2: Request Signature Share 2
+    
+    Signer1-->>Fystack: Signature Share 1 ✅
+    Signer2-->>Fystack: Signature Share 2 ✅
+    
+    Fystack->>Fystack: Combine Shares<br/>(Threshold 2-of-3 met)
+    Fystack->>Soroban: Submit Signed TX
+    
+    Soroban-->>Fystack: TX Confirmed (Hash: 0xabc...)
+    Fystack-->>Backend: Settlement Complete ✅
+    
+    Note over Fystack: Private key never exists<br/>in single location
+    Note over Soroban: Escrow released<br/>cryptographically verified
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed architecture documentation.
@@ -302,40 +370,120 @@ const signedTx = await fystackClient.signTransaction({
 
 ## 🗄️ Database Schema
 
-PostgreSQL schema managed with Prisma:
-
-```prisma
-model User {
-  id              String         @id @default(uuid())
-  stellarAddress  String         @unique
-  createdAt       DateTime       @default(now())
-  payments        Payment[]
-}
-
-model Payment {
-  id              String         @id @default(uuid())
-  userId          String
-  user            User           @relation(fields: [userId], references: [id])
-  amount          Decimal
-  currency        String
-  status          PaymentStatus
-  txHash          String?
-  evidenceHash    String?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-}
+```mermaid
+erDiagram
+    User ||--o{ Payment : creates
+    User ||--o{ Organization : belongs_to
+    Organization ||--o{ Payment : processes
+    Payment ||--o{ PaymentAttempt : has
+    Payment ||--|| RecoveryPassport : generates
+    
+    User {
+        uuid id PK
+        string stellarAddress UK
+        string email
+        datetime createdAt
+        datetime updatedAt
+    }
+    
+    Organization {
+        uuid id PK
+        string name
+        string stellarAddress UK
+        string apiKey
+        boolean isActive
+        datetime createdAt
+    }
+    
+    Payment {
+        uuid id PK
+        uuid userId FK
+        uuid organizationId FK
+        decimal amount
+        string currency
+        string status
+        string txHash
+        string intentHash UK
+        string evidenceHash
+        string providerUsed
+        int attemptCount
+        datetime createdAt
+        datetime updatedAt
+        datetime completedAt
+    }
+    
+    PaymentAttempt {
+        uuid id PK
+        uuid paymentId FK
+        string provider
+        string status
+        string errorCode
+        string errorMessage
+        datetime attemptedAt
+    }
+    
+    RecoveryPassport {
+        uuid id PK
+        uuid paymentId FK
+        string evidenceHash UK
+        string stellarTxHash
+        json metadata
+        datetime anchoredAt
+    }
 ```
 
 ## 👤 User Flow
 
-1. **Connect Wallet**: User connects Stellar wallet (Freighter/Varial)
-2. **Initiate Payment**: Enter recipient details and amount
-3. **QR Generation**: System generates VietQR code for local payment
-4. **Escrow Creation**: USDC locked in Soroban escrow contract
-5. **Payout Attempt**: Backend attempts local currency payout
-6. **Status Classification**: AI engine classifies payout outcome
-7. **Settlement**: Escrow released on success, refunded on failure
-8. **Recovery Passport**: Cryptographic proof anchored on-chain
+```mermaid
+flowchart TD
+    Start([User Opens App]) --> Connect[Connect Wallet<br/>Freighter/Varial]
+    Connect --> CheckAuth{Wallet<br/>Connected?}
+    CheckAuth -->|No| Connect
+    CheckAuth -->|Yes| Dashboard[View Dashboard<br/>Payment History]
+    
+    Dashboard --> InitPayment[Click 'Send Payment']
+    InitPayment --> EnterDetails[Enter Details:<br/>• Recipient Account<br/>• Amount<br/>• Currency]
+    
+    EnterDetails --> Validate{Valid<br/>Details?}
+    Validate -->|No| EnterDetails
+    Validate -->|Yes| GenerateQR[Generate VietQR Code]
+    
+    GenerateQR --> BuildEscrow[Build Escrow Transaction<br/>Lock USDC in Soroban]
+    BuildEscrow --> SignTX[Sign Transaction<br/>with Wallet]
+    
+    SignTX --> SubmitTX{Transaction<br/>Signed?}
+    SubmitTX -->|No| Dashboard
+    SubmitTX -->|Yes| EscrowCreated[Escrow Created ✅<br/>USDC Locked]
+    
+    EscrowCreated --> BackendProcess[Backend Processes Payout]
+    BackendProcess --> PayoutAttempt[Attempt Payout<br/>via Gaian]
+    
+    PayoutAttempt --> ClassifyStatus{Classify<br/>Status}
+    
+    ClassifyStatus -->|SUCCESS| ReleaseEscrow[Release Escrow<br/>settle_success]
+    ClassifyStatus -->|FAILED| RefundEscrow[Refund Escrow<br/>settle_refund]
+    ClassifyStatus -->|TIMEOUT| SafeRetry[Safe Retry<br/>Exponential Backoff]
+    ClassifyStatus -->|PROVIDER_DOWN| AlternativeProvider[Route to Fystack]
+    
+    SafeRetry --> PayoutAttempt
+    AlternativeProvider --> PayoutAttempt
+    
+    ReleaseEscrow --> AnchorEvidence[Anchor Evidence Hash<br/>on Stellar]
+    RefundEscrow --> AnchorEvidence
+    
+    AnchorEvidence --> GeneratePassport[Generate Recovery Passport<br/>Cryptographic Proof]
+    GeneratePassport --> NotifyUser[Notify User<br/>Show Transaction Details]
+    
+    NotifyUser --> ViewPassport[View Recovery Passport:<br/>• TX Hash<br/>• Evidence Hash<br/>• Provider Used<br/>• Timestamp]
+    
+    ViewPassport --> End([Payment Complete])
+    
+    style EscrowCreated fill:#d4edda
+    style ReleaseEscrow fill:#d4edda
+    style RefundEscrow fill:#f8d7da
+    style SafeRetry fill:#fff3cd
+    style GeneratePassport fill:#cfe2ff
+```
 
 ## 🔄 Product Iteration
 
