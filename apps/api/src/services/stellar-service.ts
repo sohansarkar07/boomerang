@@ -13,22 +13,23 @@ let escrowClientInstance: import('@boomerang/stellar').EscrowClient | null | und
 async function getEscrowClient() {
   // Don't cache null - allow retry on next call
   if (escrowClientInstance !== undefined && escrowClientInstance !== null) {
-    console.log('[stellar-service] getEscrowClient() returning cached instance');
+    process.stdout.write('[stellar-service] getEscrowClient() - using cached instance\n');
     return escrowClientInstance;
   }
   
-  console.log('[stellar-service] getEscrowClient() creating new instance...');
-  console.log('[stellar-service] ESCROW_CONTRACT_ID:', process.env.ESCROW_CONTRACT_ID ? 'SET' : 'NOT SET');
-  console.log('[stellar-service] VERIFIER_SECRET_KEY:', process.env.VERIFIER_SECRET_KEY ? 'SET' : 'NOT SET');
+  process.stdout.write('[stellar-service] getEscrowClient() - creating NEW instance\n');
+  process.stdout.write(`[stellar-service] ESCROW_CONTRACT_ID: ${process.env.ESCROW_CONTRACT_ID ? 'SET (' + process.env.ESCROW_CONTRACT_ID + ')' : 'NOT SET'}\n`);
+  process.stdout.write(`[stellar-service] VERIFIER_SECRET_KEY: ${process.env.VERIFIER_SECRET_KEY ? 'SET (length: ' + process.env.VERIFIER_SECRET_KEY.length + ')' : 'NOT SET'}\n`);
   
   const { createEscrowClient } = await import('@boomerang/stellar');
-  escrowClientInstance = createEscrowClient();
   
-  console.log('[stellar-service] getEscrowClient() result:', escrowClientInstance ? 'SUCCESS' : 'NULL');
+  process.stdout.write('[stellar-service] About to call createEscrowClient()...\n');
+  escrowClientInstance = createEscrowClient();
+  process.stdout.write(`[stellar-service] createEscrowClient() returned: ${escrowClientInstance ? 'SUCCESS' : 'NULL'}\n`);
   
   // If still null, reset to undefined so it retries next time
   if (escrowClientInstance === null) {
-    console.error('[stellar-service] createEscrowClient returned null, will retry on next call');
+    process.stdout.write('[stellar-service] WARNING: createEscrowClient returned NULL - will retry next time\n');
     escrowClientInstance = undefined;
   }
   
@@ -52,10 +53,17 @@ export async function buildDepositInstructions(params: {
   usdcAmountUsdc: string; // decimal string e.g. "12.345000"
   paymentId: string;
 }): Promise<DepositInstructions> {
+  // Force immediate console output
+  process.stdout.write('[stellar-service] ===== buildDepositInstructions CALLED =====\n');
+  process.stdout.write(`[stellar-service] Payment ID: ${params.paymentId}\n`);
+  process.stdout.write(`[stellar-service] Payer: ${params.payerPublicKey}\n`);
+  
   const contractId = process.env.ESCROW_CONTRACT_ID ?? '';
+  process.stdout.write(`[stellar-service] Contract ID from env: ${contractId || 'NOT SET'}\n`);
 
   // If explicitly set to 'skip', use prefunded mode (treat as live for UI purposes)
   if (contractId === 'skip') {
+    process.stdout.write('[stellar-service] Contract ID is "skip", using prefunded mode\n');
     return {
       contractId: 'PREFUNDED_MODE',
       paymentIntentId: params.paymentId,
@@ -67,7 +75,7 @@ export async function buildDepositInstructions(params: {
 
   if (!contractId) {
     // Stub — no contract deployed yet
-    console.log('[stellar-service] No ESCROW_CONTRACT_ID set, returning stub');
+    process.stdout.write('[stellar-service] NO CONTRACT ID - returning NOT_DEPLOYED stub\n');
     return {
       contractId: 'NOT_DEPLOYED',
       paymentIntentId: params.paymentId,
@@ -77,15 +85,15 @@ export async function buildDepositInstructions(params: {
     };
   }
 
-  console.log('[stellar-service] ESCROW_CONTRACT_ID is set:', contractId);
-  console.log('[stellar-service] Calling getEscrowClient()...');
+  process.stdout.write(`[stellar-service] Contract ID is set: ${contractId}\n`);
+  process.stdout.write('[stellar-service] About to call getEscrowClient()...\n');
   
   const client = await getEscrowClient();
   
-  console.log('[stellar-service] getEscrowClient() returned:', client ? 'SUCCESS' : 'NULL');
+  process.stdout.write(`[stellar-service] getEscrowClient() returned: ${client ? 'SUCCESS (not null)' : 'NULL (failed)'}\n`);
   
   if (!client) {
-    console.error('[stellar-service] Escrow client is null, returning stub with isLive=false');
+    process.stdout.write('[stellar-service] ERROR: Escrow client is null, returning stub\n');
     return {
       contractId,
       paymentIntentId: params.paymentId,
@@ -100,11 +108,8 @@ export async function buildDepositInstructions(params: {
     Math.round(parseFloat(params.usdcAmountUsdc) * 10_000_000),
   );
 
-  console.log('[stellar-service] Calling buildDepositXdr with:', {
-    payerPublicKey: params.payerPublicKey,
-    usdcStroops: usdcStroops.toString(),
-    paymentId: params.paymentId
-  });
+  process.stdout.write(`[stellar-service] Converted USDC: ${params.usdcAmountUsdc} -> ${usdcStroops.toString()} stroops\n`);
+  process.stdout.write('[stellar-service] About to call client.buildDepositXdr()...\n');
 
   try {
     const xdr = await client.buildDepositXdr({
@@ -113,7 +118,8 @@ export async function buildDepositInstructions(params: {
       paymentId: params.paymentId,
     });
 
-    console.log('[stellar-service] buildDepositXdr succeeded, XDR length:', xdr.length);
+    process.stdout.write(`[stellar-service] buildDepositXdr SUCCESS! XDR length: ${xdr.length}\n`);
+    process.stdout.write('[stellar-service] ===== buildDepositInstructions COMPLETE =====\n');
 
     return {
       contractId,
@@ -123,8 +129,12 @@ export async function buildDepositInstructions(params: {
       isLive: true,
     };
   } catch (error) {
-    console.error('[stellar-service] buildDepositXdr failed:', error);
-    console.error('[stellar-service] Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+    process.stdout.write('[stellar-service] !!!!! buildDepositXdr FAILED !!!!!\n');
+    process.stdout.write(`[stellar-service] Error type: ${error instanceof Error ? error.constructor.name : typeof error}\n`);
+    process.stdout.write(`[stellar-service] Error message: ${error instanceof Error ? error.message : String(error)}\n`);
+    if (error instanceof Error && error.stack) {
+      process.stdout.write(`[stellar-service] Error stack:\n${error.stack}\n`);
+    }
     
     // Return stub instead of crashing
     return {

@@ -50,8 +50,9 @@ export class EscrowClient {
     const contractId = process.env.ESCROW_CONTRACT_ID;
     const verifierSecret = process.env.VERIFIER_SECRET_KEY;
     
-    console.log('[EscrowClient constructor] ESCROW_CONTRACT_ID:', contractId ? 'SET' : 'MISSING');
-    console.log('[EscrowClient constructor] VERIFIER_SECRET_KEY:', verifierSecret ? 'SET' : 'MISSING');
+    process.stdout.write('[EscrowClient constructor] ===== CONSTRUCTOR CALLED =====\n');
+    process.stdout.write(`[EscrowClient constructor] ESCROW_CONTRACT_ID: ${contractId || 'MISSING'}\n`);
+    process.stdout.write(`[EscrowClient constructor] VERIFIER_SECRET_KEY: ${verifierSecret ? 'SET' : 'MISSING'}\n`);
     
     if (!contractId) {
       throw new Error('ESCROW_CONTRACT_ID is not set');
@@ -60,34 +61,43 @@ export class EscrowClient {
       throw new Error('VERIFIER_SECRET_KEY is not set');
     }
     
-    console.log('[EscrowClient constructor] Creating server and contract');
+    process.stdout.write('[EscrowClient constructor] Creating Soroban server...\n');
     
     this.server = new SorobanRpc.Server(TESTNET_CONFIG.rpcUrl, { allowHttp: false });
+    
+    process.stdout.write('[EscrowClient constructor] Server created, now creating contract...\n');
     
     // Convert C-format contract ID to hex format for SDK compatibility
     let contractIdHex: string;
     try {
       if (contractId.startsWith('C')) {
         // Decode C-format (StrKey contract format) to raw bytes, then hex
+        process.stdout.write('[EscrowClient constructor] Converting C-format contract ID to hex...\n');
         const decoded = StrKey.decodeContract(contractId);
         contractIdHex = Buffer.from(decoded).toString('hex');
-        console.log('[EscrowClient constructor] Converted C-format to hex:', contractIdHex);
+        process.stdout.write(`[EscrowClient constructor] Converted: ${contractIdHex}\n`);
       } else if (contractId.startsWith('0x')) {
         // Already in hex format
         contractIdHex = contractId;
+        process.stdout.write('[EscrowClient constructor] Using hex format as-is\n');
       } else {
         // Try as-is
         contractIdHex = contractId;
+        process.stdout.write('[EscrowClient constructor] Using contract ID as-is\n');
       }
       
+      process.stdout.write(`[EscrowClient constructor] Creating Contract with hex: ${contractIdHex}\n`);
       this.contract = new Contract(contractIdHex);
+      process.stdout.write('[EscrowClient constructor] Contract created successfully\n');
     } catch (error) {
-      console.error('[EscrowClient constructor] Failed to initialize contract:', error);
+      process.stdout.write('[EscrowClient constructor] !!!!! CONTRACT CREATION FAILED !!!!!\n');
+      process.stdout.write(`[EscrowClient constructor] Error: ${error instanceof Error ? error.message : String(error)}\n`);
       throw new Error(`Failed to initialize contract with ID ${contractId}: ${error}`);
     }
     
+    process.stdout.write('[EscrowClient constructor] Creating keypair from secret...\n');
     this.verifierKeypair = Keypair.fromSecret(verifierSecret);
-    console.log('[EscrowClient constructor] Successfully initialized');
+    process.stdout.write('[EscrowClient constructor] ===== CONSTRUCTOR COMPLETE =====\n');
   }
 
   /** SHA-256 of the payment intent ID as a 32-byte Buffer */
@@ -131,19 +141,20 @@ export class EscrowClient {
     usdcAmount: bigint; // in stroops (7 decimal places)
     paymentId: string;
   }): Promise<string> {
-    console.log('[escrow-client] buildDepositXdr params:', {
-      payerPublicKey: params.payerPublicKey,
-      usdcAmount: params.usdcAmount.toString(),
-      paymentId: params.paymentId
-    });
+    process.stdout.write('[escrow-client] ===== buildDepositXdr CALLED =====\n');
+    process.stdout.write(`[escrow-client] Payer: ${params.payerPublicKey}\n`);
+    process.stdout.write(`[escrow-client] Amount: ${params.usdcAmount.toString()} stroops\n`);
+    process.stdout.write(`[escrow-client] Payment ID: ${params.paymentId}\n`);
     
     try {
-      console.log('[escrow-client] Fetching account from Stellar network...');
+      process.stdout.write('[escrow-client] Fetching account from Stellar network...\n');
       const account = await this.server.getAccount(params.payerPublicKey);
-      console.log('[escrow-client] Account fetched successfully, sequence:', account.sequenceNumber());
+      process.stdout.write(`[escrow-client] Account fetched! Sequence: ${account.sequenceNumber()}\n`);
       
       const intentHashBuf = EscrowClient.intentHash(params.paymentId);
+      process.stdout.write(`[escrow-client] Intent hash created: ${intentHashBuf.toString('hex')}\n`);
 
+      process.stdout.write('[escrow-client] Building transaction...\n');
       const tx = new TransactionBuilder(account, {
         fee: '100000',
         networkPassphrase: TESTNET_CONFIG.networkPassphrase,
@@ -159,16 +170,17 @@ export class EscrowClient {
         .setTimeout(300)
         .build();
 
-      // Skip prepareTransaction simulation for now - just return the unsigned XDR
-      // The real wallet (Freighter/Fystack) will simulate when signing
-      console.log('[escrow-client] Transaction built successfully, returning XDR');
-      return tx.toXDR();
+      process.stdout.write('[escrow-client] Transaction built, converting to XDR...\n');
+      const xdrString = tx.toXDR();
+      process.stdout.write(`[escrow-client] XDR created! Length: ${xdrString.length}\n`);
+      process.stdout.write('[escrow-client] ===== buildDepositXdr SUCCESS =====\n');
+      return xdrString;
     } catch (error) {
-      console.error('[escrow-client] buildDepositXdr failed:', error);
-      if (error instanceof Error) {
-        console.error('[escrow-client] Error name:', error.name);
-        console.error('[escrow-client] Error message:', error.message);
-        console.error('[escrow-client] Error stack:', error.stack);
+      process.stdout.write('[escrow-client] !!!!! buildDepositXdr FAILED !!!!!\n');
+      process.stdout.write(`[escrow-client] Error type: ${error instanceof Error ? error.constructor.name : typeof error}\n`);
+      process.stdout.write(`[escrow-client] Error message: ${error instanceof Error ? error.message : String(error)}\n`);
+      if (error instanceof Error && error.stack) {
+        process.stdout.write(`[escrow-client] Stack trace:\n${error.stack}\n`);
       }
       throw error;
     }
@@ -290,24 +302,27 @@ export class EscrowClient {
 
 /** Returns null when ESCROW_CONTRACT_ID is not configured — prevents crashes in dev */
 export function createEscrowClient(): EscrowClient | null {
-  console.log('[createEscrowClient] Checking environment variables...');
-  console.log('[createEscrowClient] ESCROW_CONTRACT_ID present:', !!process.env.ESCROW_CONTRACT_ID);
-  console.log('[createEscrowClient] VERIFIER_SECRET_KEY present:', !!process.env.VERIFIER_SECRET_KEY);
+  process.stdout.write('[createEscrowClient] ===== FUNCTION CALLED =====\n');
+  process.stdout.write(`[createEscrowClient] ESCROW_CONTRACT_ID: ${process.env.ESCROW_CONTRACT_ID ? 'SET' : 'MISSING'}\n`);
+  process.stdout.write(`[createEscrowClient] VERIFIER_SECRET_KEY: ${process.env.VERIFIER_SECRET_KEY ? 'SET' : 'MISSING'}\n`);
   
   if (!process.env.ESCROW_CONTRACT_ID || !process.env.VERIFIER_SECRET_KEY) {
-    console.error('[createEscrowClient] Missing required environment variables!');
-    console.error('[createEscrowClient] ESCROW_CONTRACT_ID:', process.env.ESCROW_CONTRACT_ID ? 'SET' : 'MISSING');
-    console.error('[createEscrowClient] VERIFIER_SECRET_KEY:', process.env.VERIFIER_SECRET_KEY ? 'SET' : 'MISSING');
+    process.stdout.write('[createEscrowClient] !!!!! MISSING REQUIRED ENV VARS - returning NULL !!!!!\n');
     return null;
   }
   
   try {
-    console.log('[createEscrowClient] Initializing EscrowClient...');
+    process.stdout.write('[createEscrowClient] Calling new EscrowClient()...\n');
     const client = new EscrowClient();
-    console.log('[createEscrowClient] EscrowClient initialized successfully');
+    process.stdout.write('[createEscrowClient] EscrowClient created successfully\n');
+    process.stdout.write('[createEscrowClient] ===== FUNCTION COMPLETE =====\n');
     return client;
   } catch (error) {
-    console.error('[createEscrowClient] Failed to initialize EscrowClient:', error);
+    process.stdout.write('[createEscrowClient] !!!!! FAILED TO CREATE CLIENT !!!!!\n');
+    process.stdout.write(`[createEscrowClient] Error: ${error instanceof Error ? error.message : String(error)}\n`);
+    if (error instanceof Error && error.stack) {
+      process.stdout.write(`[createEscrowClient] Stack:\n${error.stack}\n`);
+    }
     return null;
   }
 }
