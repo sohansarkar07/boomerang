@@ -67,27 +67,11 @@ export class EscrowClient {
     
     process.stdout.write('[EscrowClient constructor] Server created, now creating contract...\n');
     
-    // Convert C-format contract ID to hex format for SDK compatibility
-    let contractIdHex: string;
+    // For SDK 12.3.0, the Contract constructor can accept C-format directly
+    // No need to convert to hex
     try {
-      if (contractId.startsWith('C')) {
-        // Decode C-format (StrKey contract format) to raw bytes, then hex
-        process.stdout.write('[EscrowClient constructor] Converting C-format contract ID to hex...\n');
-        const decoded = StrKey.decodeContract(contractId);
-        contractIdHex = Buffer.from(decoded).toString('hex');
-        process.stdout.write(`[EscrowClient constructor] Converted: ${contractIdHex}\n`);
-      } else if (contractId.startsWith('0x')) {
-        // Already in hex format
-        contractIdHex = contractId;
-        process.stdout.write('[EscrowClient constructor] Using hex format as-is\n');
-      } else {
-        // Try as-is
-        contractIdHex = contractId;
-        process.stdout.write('[EscrowClient constructor] Using contract ID as-is\n');
-      }
-      
-      process.stdout.write(`[EscrowClient constructor] Creating Contract with hex: ${contractIdHex}\n`);
-      this.contract = new Contract(contractIdHex);
+      process.stdout.write(`[EscrowClient constructor] Creating Contract with C-format ID: ${contractId}\n`);
+      this.contract = new Contract(contractId);
       process.stdout.write('[EscrowClient constructor] Contract created successfully\n');
     } catch (error) {
       process.stdout.write('[EscrowClient constructor] !!!!! CONTRACT CREATION FAILED !!!!!\n');
