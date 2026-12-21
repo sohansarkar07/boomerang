@@ -27,7 +27,17 @@ export function errorHandler(
     return;
   }
 
-  // Log unexpected errors without leaking internals
+  // Log unexpected errors with stdout for visibility in Render
+  process.stdout.write('\n========== UNEXPECTED ERROR ==========\n');
+  process.stdout.write(`Request: ${req.method} ${req.path}\n`);
+  process.stdout.write(`Request ID: ${req.requestId}\n`);
+  process.stdout.write(`Error type: ${err instanceof Error ? err.constructor.name : typeof err}\n`);
+  process.stdout.write(`Error message: ${err instanceof Error ? err.message : String(err)}\n`);
+  if (err instanceof Error && err.stack) {
+    process.stdout.write(`Stack trace:\n${err.stack}\n`);
+  }
+  process.stdout.write('=====================================\n\n');
+  
   console.error('[error]', err);
   res.status(500).json({
     success: false,
