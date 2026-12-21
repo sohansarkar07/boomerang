@@ -243,6 +243,7 @@ paymentsRouter.post('/:id/retry', async (req, res, next) => {
 // Returns the unsigned XDR for the wallet to sign
 // ?type=deposit (default) or ?type=refund
 paymentsRouter.get('/:id/escrow-instructions', async (req, res, next) => {
+  const startTime = Date.now();
   process.stdout.write('\n========================================\n');
   process.stdout.write('[payments route] GET /escrow-instructions CALLED\n');
   process.stdout.write(`[payments route] Payment ID: ${req.params.id}\n`);
@@ -252,12 +253,18 @@ paymentsRouter.get('/:id/escrow-instructions', async (req, res, next) => {
   process.stdout.write('========================================\n\n');
   
   try {
+    process.stdout.write('[payments route] Step 1: Fetching payment from database...\n');
     const payment = await svc.getPayment(req.params.id!);
-    if (!payment) throw new AppError(404, 'NOT_FOUND', 'Payment not found.');
+    if (!payment) {
+      process.stdout.write('[payments route] ERROR: Payment not found\n');
+      throw new AppError(404, 'NOT_FOUND', 'Payment not found.');
+    }
+    process.stdout.write(`[payments route] Payment found: ${payment.id}\n`);
 
     const type = (req.query.type as string) ?? 'deposit';
 
     if (type === 'refund') {
+      process.stdout.write('[payments route] Processing refund type\n');
       if (!payment.evidenceHash) {
         throw new AppError(400, 'NO_EVIDENCE', 'No evidence hash yet — wait for payout status to be classified.');
       }
@@ -269,18 +276,31 @@ paymentsRouter.get('/:id/escrow-instructions', async (req, res, next) => {
       });
       ok(res, instructions, req.requestId);
     } else {
-      process.stdout.write('[payments route] About to call buildDepositInstructions...\n');
+      process.stdout.write('[payments route] Step 2: Building deposit instructions...\n');
+      process.stdout.write(`[payments route] Payer: ${payment.payerWalletAddress}\n`);
+      process.stdout.write(`[payments route] USDC Amount: ${payment.usdcAmount.toString()}\n`);
+      
       const instructions = await buildDepositInstructions({
         payerPublicKey: payment.payerWalletAddress,
         usdcAmountUsdc: payment.usdcAmount.toString(),
         paymentId: payment.id,
       });
-      process.stdout.write('[payments route] buildDepositInstructions returned\n');
+      
+      const duration = Date.now() - startTime;
+      process.stdout.write(`[payments route] Step 3: Instructions built successfully in ${duration}ms\n`);
       process.stdout.write(`[payments route] Result: isLive=${instructions.isLive}, xdrLength=${instructions.unsignedXdr.length}\n`);
+      process.stdout.write('[payments route] ========================================\n\n');
       ok(res, instructions, req.requestId);
     }
   } catch (err) {
-    process.stdout.write(`[payments route] ERROR: ${err instanceof Error ? err.message : String(err)}\n`);
+    const duration = Date.now() - startTime;
+    process.stdout.write(`\n[payments route] !!!!! ERROR CAUGHT after ${duration}ms !!!!!\n`);
+    process.stdout.write(`[payments route] Error type: ${err instanceof Error ? err.constructor.name : typeof err}\n`);
+    process.stdout.write(`[payments route] Error message: ${err instanceof Error ? err.message : String(err)}\n`);
+    if (err instanceof Error && err.stack) {
+      process.stdout.write(`[payments route] Stack trace:\n${err.stack}\n`);
+    }
+    process.stdout.write('[payments route] ========================================\n\n');
     next(err);
   }
 });
