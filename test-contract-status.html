@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boomerang Contract Status Debug</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #0f0f0f;
+            color: #fff;
+        }
+        h1 {
+            color: #cdff00;
+        }
+        .test-section {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        button {
+            background: #cdff00;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #b8e600;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .result {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .error {
+            color: #ff4444;
+        }
+        .success {
+            color: #44ff44;
+        }
+        .warning {
+            color: #ffaa00;
+        }
+        input {
+            background: #111;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 10px;
+            border-radius: 6px;
+            width: 100%;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Boomerang Contract Status Diagnostic</h1>
+    
+    <div class="test-section">
+        <h2>Backend URL</h2>
+        <input 
+            type="text" 
+            id="backendUrl" 
+            value="https://boomerang-u8hu.onrender.com" 
+            placeholder="https://boomerang-u8hu.onrender.com"
+        />
+    </div>
+
+    <div class="test-section">
+        <h2>1. Test Health Endpoint</h2>
+        <button onclick="testHealth()">Test /health</button>
+        <div id="healthResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Test Contract Status Endpoint</h2>
+        <button onclick="testContractStatus()">Test /api/payments/contract-status</button>
+        <div id="contractResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Create Test Payment</h2>
+        <input type="text" id="walletAddress" placeholder="Stellar wallet public key (G...)">
+        <button onclick="createTestPayment()">Create Test Payment & Get Escrow Instructions</button>
+        <div id="paymentResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Test Specific Payment Escrow Instructions</h2>
+        <input type="text" id="paymentId" placeholder="Payment ID">
+        <button onclick="testEscrowInstructions()">Get Escrow Instructions</button>
+        <div id="escrowResult" class="result"></div>
+    </div>
+
+    <script>
+        function getBackendUrl() {
+            return document.getElementById('backendUrl').value.trim() || 'https://boomerang-u8hu.onrender.com';
+        }
+
+        function displayResult(elementId, result, isError = false) {
+            const el = document.getElementById(elementId);
+            el.className = 'result ' + (isError ? 'error' : 'success');
+            el.textContent = JSON.stringify(result, null, 2);
+        }
+
+        async function testHealth() {
+            const url = `${getBackendUrl()}/health`;
+            console.log('[test] Testing health:', url);
+            
+            try {
+                const start = Date.now();
+                const response = await fetch(url);
+                const duration = Date.now() - start;
+                const data = await response.json();
+                
+                displayResult('healthResult', {
+                    status: response.status,
+                    duration: `${duration}ms`,
+                    response: data
+                });
+            } catch (error) {
+                displayResult('healthResult', {
+                    error: error.message,
+                    details: 'Failed to connect to backend'
+                }, true);
+            }
+        }
+
+        async function testContractStatus() {
+            const url = `${getBackendUrl()}/api/payments/contract-status`;
+            console.log('[test] Testing contract status:', url);
+            
+            try {
+                const start = Date.now();
+                const response = await fetch(url);
+                const duration = Date.now() - start;
+                const data = await response.json();
+                
+                displayResult('contractResult', {
+                    status: response.status,
+                    duration: `${duration}ms`,
+                    response: data
+                });
+            } catch (error) {
+                displayResult('contractResult', {
+                    error: error.message,
+                    details: 'Failed to call contract-status endpoint'
+                }, true);
+            }
+        }
+
+        async function createTestPayment() {
+            const walletAddress = document.getElementById('walletAddress').value.trim();
+            if (!walletAddress) {
+                alert('Please enter a wallet address');
+                return;
+            }
+
+            const baseUrl = getBackendUrl();
+            console.log('[test] Creating test payment for wallet:', walletAddress);
+            
+            try {
+                // Step 1: Parse a test QR (using a fake VietQR)
+                displayResult('paymentResult', { status: 'Step 1: Creating payment...' });
+                
+                const paymentRes = await fetch(`${baseUrl}/api/payments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        quoteId: `test_quote_${Date.now()}`,
+                        payerWalletAddress: walletAddress,
+                        qrString: '00020101021238570010A00000072701270006970436011312345678901230208QRIBFTTA5303704540410005802VN62070803BOT6304ABCD',
+                        vndAmount: 100000,
+                        usdcAmount: '4.25',
+                        exchangeRate: 23529.41,
+                        fee: '0.10',
+                        quoteExpiresAt: new Date(Date.now() + 300000).toISOString(),
+                        recipientBankBin: '970436',
+                        recipientAccountNumber: '1234567890123',
+                        recipientAccountName: 'Test User',
+                        isSimulated: true,
+                        isLive: false
+                    })
+                });
+
+                const paymentData = await paymentRes.json();
+                console.log('[test] Payment created:', paymentData);
+
+                if (!paymentData.success) {
+                    displayResult('paymentResult', {
+                        error: 'Payment creation failed',
+                        response: paymentData
+                    }, true);
+                    return;
+                }
+
+                const paymentId = paymentData.data.paymentId;
+                displayResult('paymentResult', {
+                    status: `Step 2: Payment created: ${paymentId}`,
+                    paymentData
+                });
+
+                // Step 2: Get escrow instructions
+                console.log('[test] Getting escrow instructions for:', paymentId);
+                setTimeout(async () => {
+                    const escrowRes = await fetch(`${baseUrl}/api/payments/${paymentId}/escrow-instructions`);
+                    const escrowData = await escrowRes.json();
+                    console.log('[test] Escrow instructions:', escrowData);
+
+                    displayResult('paymentResult', {
+                        status: 'Complete',
+                        paymentId,
+                        escrowInstructions: escrowData
+                    });
+                }, 1000);
+
+            } catch (error) {
+                displayResult('paymentResult', {
+                    error: error.message,
+                    details: 'Failed to create test payment'
+                }, true);
+            }
+        }
+
+        async function testEscrowInstructions() {
+            const paymentId = document.getElementById('paymentId').value.trim();
+            if (!paymentId) {
+                alert('Please enter a payment ID');
+                return;
+            }
+
+            const url = `${getBackendUrl()}/api/payments/${paymentId}/escrow-instructions`;
+            console.log('[test] Getting escrow instructions:', url);
+            
+            try {
+                const start = Date.now();
+                const response = await fetch(url);
+                const duration = Date.now() - start;
+                const data = await response.json();
+                
+                displayResult('escrowResult', {
+                    status: response.status,
+                    duration: `${duration}ms`,
+                    response: data
+                });
+            } catch (error) {
+                displayResult('escrowResult', {
+                    error: error.message,
+                    details: 'Failed to get escrow instructions'
+                }, true);
+            }
+        }
+
+        // Auto-test health on load
+        window.addEventListener('load', () => {
+            console.log('[test] Page loaded, testing health...');
+            testHealth();
+        });
+    </script>
+</body>
+</html>

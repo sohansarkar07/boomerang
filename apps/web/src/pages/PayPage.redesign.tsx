@@ -321,13 +321,19 @@ export function PayPageRedesign() {
       setPaymentId(pid);
 
       // 2. Fetch unsigned escrow deposit XDR
+      console.log('[PayPage] Fetching escrow instructions for payment:', pid);
       const instrRes = await api.getEscrowInstructions(pid);
+      console.log('[PayPage] Escrow instructions response:', instrRes);
+      
       if (!instrRes.success) {
-        toast.error('Failed to build escrow transaction.');
+        const errorMsg = (instrRes as { success: false; error: { message: string } }).error?.message ?? 'Failed to build escrow transaction.';
+        console.error('[PayPage] Escrow instructions failed:', errorMsg);
+        toast.error(errorMsg);
         return;
       }
 
       const instr = (instrRes as { success: true; data: EscrowInstructions }).data;
+      console.log('[PayPage] Escrow instructions:', instr);
       setEscrowInstructions(instr);
 
       // 3. If contract is deployed, ask user to sign the escrow deposit transaction

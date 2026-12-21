@@ -181,4 +181,8 @@ export const api = {
       token,
       organizationId,
     }),
+
+  // Debug endpoint to check contract status
+  getContractStatus: () =>
+    request('/payments/contract-status'),
 };
