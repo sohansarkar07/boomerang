@@ -234,6 +234,14 @@ paymentsRouter.post('/:id/retry', async (req, res, next) => {
 // Returns the unsigned XDR for the wallet to sign
 // ?type=deposit (default) or ?type=refund
 paymentsRouter.get('/:id/escrow-instructions', async (req, res, next) => {
+  process.stdout.write('\n========================================\n');
+  process.stdout.write('[payments route] GET /escrow-instructions CALLED\n');
+  process.stdout.write(`[payments route] Payment ID: ${req.params.id}\n`);
+  process.stdout.write(`[payments route] Type: ${req.query.type || 'deposit'}\n`);
+  process.stdout.write(`[payments route] ENV CHECK - ESCROW_CONTRACT_ID: ${process.env.ESCROW_CONTRACT_ID || 'NOT SET'}\n`);
+  process.stdout.write(`[payments route] ENV CHECK - VERIFIER_SECRET_KEY: ${process.env.VERIFIER_SECRET_KEY ? 'SET (length: ' + process.env.VERIFIER_SECRET_KEY.length + ')' : 'NOT SET'}\n`);
+  process.stdout.write('========================================\n\n');
+  
   try {
     const payment = await svc.getPayment(req.params.id!);
     if (!payment) throw new AppError(404, 'NOT_FOUND', 'Payment not found.');
@@ -252,14 +260,18 @@ paymentsRouter.get('/:id/escrow-instructions', async (req, res, next) => {
       });
       ok(res, instructions, req.requestId);
     } else {
+      process.stdout.write('[payments route] About to call buildDepositInstructions...\n');
       const instructions = await buildDepositInstructions({
         payerPublicKey: payment.payerWalletAddress,
         usdcAmountUsdc: payment.usdcAmount.toString(),
         paymentId: payment.id,
       });
+      process.stdout.write('[payments route] buildDepositInstructions returned\n');
+      process.stdout.write(`[payments route] Result: isLive=${instructions.isLive}, xdrLength=${instructions.unsignedXdr.length}\n`);
       ok(res, instructions, req.requestId);
     }
   } catch (err) {
+    process.stdout.write(`[payments route] ERROR: ${err instanceof Error ? err.message : String(err)}\n`);
     next(err);
   }
 });

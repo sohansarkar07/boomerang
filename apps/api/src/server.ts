@@ -21,6 +21,13 @@ for (const envPath of envPaths) {
 // Log DATABASE_URL status (without exposing the actual value)
 console.log('[env] DATABASE_URL present:', !!process.env.DATABASE_URL);
 
+// Log escrow contract configuration
+console.log('[env] ========================================');
+console.log('[env] ESCROW CONTRACT CONFIGURATION:');
+console.log('[env] ESCROW_CONTRACT_ID:', process.env.ESCROW_CONTRACT_ID || 'NOT SET');
+console.log('[env] VERIFIER_SECRET_KEY:', process.env.VERIFIER_SECRET_KEY ? `SET (length: ${process.env.VERIFIER_SECRET_KEY.length})` : 'NOT SET');
+console.log('[env] ========================================');
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
