@@ -13,6 +13,37 @@ function ok<T>(res: Parameters<typeof res.json>[0], data: T, requestId: string) 
   res.json({ success: true, data, requestId });
 }
 
+// GET /api/payments/contract-status - Debug endpoint to check contract initialization
+paymentsRouter.get('/contract-status', async (req, res, next) => {
+  try {
+    const contractId = process.env.ESCROW_CONTRACT_ID;
+    const verifierKey = process.env.VERIFIER_SECRET_KEY;
+    
+    // Try to get escrow client
+    const { getEscrowClient } = await import('../services/stellar-service');
+    const client = getEscrowClient();
+    
+    const status = {
+      contractIdSet: !!contractId,
+      contractId: contractId || null,
+      verifierKeySet: !!verifierKey,
+      escrowClientInitialized: !!client,
+      environment: process.env.NODE_ENV || 'development',
+      timestamp: new Date().toISOString(),
+    };
+    
+    res.json({ success: true, data: status });
+  } catch (error) {
+    res.json({ 
+      success: false, 
+      error: {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined
+      }
+    });
+  }
+});
+
 // POST /api/payments/parse-qr
 paymentsRouter.post('/parse-qr', async (req, res, next) => {
   try {

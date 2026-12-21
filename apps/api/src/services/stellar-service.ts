@@ -13,20 +13,29 @@ let escrowClientInstance: import('@boomerang/stellar').EscrowClient | null | und
 async function getEscrowClient() {
   // Don't cache null - allow retry on next call
   if (escrowClientInstance !== undefined && escrowClientInstance !== null) {
+    console.log('[stellar-service] getEscrowClient() returning cached instance');
     return escrowClientInstance;
   }
+  
+  console.log('[stellar-service] getEscrowClient() creating new instance...');
+  console.log('[stellar-service] ESCROW_CONTRACT_ID:', process.env.ESCROW_CONTRACT_ID ? 'SET' : 'NOT SET');
+  console.log('[stellar-service] VERIFIER_SECRET_KEY:', process.env.VERIFIER_SECRET_KEY ? 'SET' : 'NOT SET');
   
   const { createEscrowClient } = await import('@boomerang/stellar');
   escrowClientInstance = createEscrowClient();
   
+  console.log('[stellar-service] getEscrowClient() result:', escrowClientInstance ? 'SUCCESS' : 'NULL');
+  
   // If still null, reset to undefined so it retries next time
   if (escrowClientInstance === null) {
-    console.error('[getEscrowClient] createEscrowClient returned null, will retry on next call');
+    console.error('[stellar-service] createEscrowClient returned null, will retry on next call');
     escrowClientInstance = undefined;
   }
   
   return escrowClientInstance;
 }
+
+export { getEscrowClient };
 
 export interface DepositInstructions {
   contractId: string;
