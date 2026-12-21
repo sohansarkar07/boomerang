@@ -31,17 +31,22 @@
 
 </div>
 
-## 📌 What it does
+## 📘 What Is BOOMERANG?
 
-Boomerang sits between a USDC payer on Stellar and an external local-currency payout provider. When a payout fails, times out, or returns an ambiguous status, Boomerang classifies the outcome, keeps funds protected, and enables safe recovery — without ever auto-refunding on an unknown outcome.
+**BOOMERANG** is a next-generation cross-border payment protection platform built on the Stellar blockchain. It bridges the gap between unreliable international payment systems and modern cryptographic verification technology, eliminating the **$180B+ annual cross-border payment failure** problem.
 
-**Core engines:**
-1. QR-to-USDC Payment Engine (VietQR → USDC quote → Soroban escrow)
-2. Conditional Escrow Engine (Soroban contract, 19 security tests pass)
-3. Payment Recovery Intelligence (deterministic classifier, 22 TypeScript tests pass)
-4. Safe Retry Engine
-5. Payment Recovery Passport (evidence hash + Stellar anchor)
-6. Provider Reliability Intelligence
+Unlike simple payment processors, BOOMERANG is a **complete payment recovery ecosystem**:
+
+| Capability | Description |
+|-----------|-------------|
+| **Conditional Escrow** | Soroban smart contracts lock USDC until payout success is cryptographically verified |
+| **AI Recovery Engine** | GROQ-powered classifier analyzes provider responses and determines safe retry strategies |
+| **Blockchain Ledger** | SHA256 evidence hashes stored immutably on Stellar for dispute resolution |
+| **Recovery Passport** | Users own a portable, shareable digital proof of every payment outcome |
+| **Provider Analytics** | Real-time reliability scoring helps route payments through most trusted providers |
+| **Safe Retry System** | Intelligent retry logic prevents double-payments while maximizing success rates |
+
+Give it a payment — and within seconds it tells you: *Real or Failed, and who caused it, and when, and whether the payout provider is trusted.*
 
 ## 🎯 Problem
 
