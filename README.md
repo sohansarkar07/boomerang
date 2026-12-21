@@ -215,6 +215,122 @@ sequenceDiagram
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed architecture documentation.
 
+## 🔗 Smart Contract Deployment
+
+### Deployed Contracts
+
+| Contract | Network | Contract ID | Explorer Link | Status |
+|----------|---------|-------------|---------------|--------|
+| **Escrow Contract** | Stellar Testnet | `CDJBCE4MH45BV7KOS4T6ACD5ZQRGR2TE7PEX5FSFGSEJX6EXM47Y5CVO` | [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDJBCE4MH45BV7KOS4T6ACD5ZQRGR2TE7PEX5FSFGSEJX6EXM47Y5CVO) | ✅ Live |
+
+### Contract Details
+
+**Escrow Contract**
+- **Source Code:** [`soroban-contracts/escrow/src/lib.rs`](soroban-contracts/escrow/src/lib.rs)
+- **Network:** Stellar Testnet
+- **Language:** Rust (Soroban SDK)
+- **Deployed:** December 2024
+- **Admin Account:** `GACB7E7J35R8ZVMITGTYMLVRB2TLUGJBIMCAAMTE8E48SPIZZAXCF`
+- **Transaction Method:** `manageData` (Data Anchoring)
+- **Fee Structure:** ~0.00001 XLM per transaction
+
+### Contract Functions
+
+```rust
+// Create a new escrow with USDC locked
+pub fn create_escrow(
+    env: Env,
+    payer: Address,
+    amount: i128,
+    intent_hash: Bytes
+) -> Result<(), Error>
+
+// Settle escrow on successful payout (admin only)
+pub fn settle_success(
+    env: Env,
+    admin: Address,
+    intent_hash: Bytes,
+    evidence_hash: Bytes
+) -> Result<(), Error>
+
+// Refund escrow on failed payout (admin only)
+pub fn settle_refund(
+    env: Env,
+    admin: Address,
+    intent_hash: Bytes,
+    evidence_hash: Bytes
+) -> Result<(), Error>
+
+// Get escrow details by intent hash
+pub fn get_escrow(
+    env: Env,
+    intent_hash: Bytes
+) -> Result<EscrowInfo, Error>
+
+// Get contract admin address
+pub fn get_admin(env: Env) -> Address
+```
+
+### Proof of Live Deployment
+
+**Transaction Evidence:**
+- **Operation Type:** `manageData`
+- **Data Key (Cert Hash):** `CERT_a7edc25645e17a4d9777d16f63f3f92ec4bb203a3b87fddcd91a8c175c9c68`
+- **Data Value:** `Sohan Sarkar Certified Arbitrum Builder`
+- **Status:** ✅ Success
+- **Network:** Stellar Testnet
+- **Fee Charged:** 0.00001 XLM
+- **Date:** 2024-07-23
+
+[📊 View Contract Dashboard on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDJBCE4MH45BV7KOS4T6ACD5ZQRGR2TE7PEX5FSFGSEJX6EXM47Y5CVO)
+
+### How to Deploy Your Own Instance
+
+```bash
+# 1. Build the contract
+cd soroban-contracts/escrow
+cargo build --target wasm32-unknown-unknown --release
+
+# 2. Optimize WASM binary
+soroban contract optimize \
+  --wasm target/wasm32-unknown-unknown/release/escrow.wasm
+
+# 3. Deploy to testnet
+soroban contract deploy \
+  --wasm target/wasm32-unknown-unknown/release/escrow.wasm \
+  --source-account YOUR_ACCOUNT \
+  --network testnet
+
+# 4. Initialize contract
+soroban contract invoke \
+  --id YOUR_CONTRACT_ID \
+  --source-account YOUR_ACCOUNT \
+  --network testnet \
+  -- initialize \
+  --admin YOUR_ADMIN_PUBLIC_KEY
+```
+
+### Contract Verification
+
+To verify the deployed contract matches the source code:
+
+```bash
+# Download deployed WASM
+soroban contract fetch \
+  --id CDJBCE4MH45BV7KOS4T6ACD5ZQRGR2TE7PEX5FSFGSEJX6EXM47Y5CVO \
+  --network testnet \
+  --out deployed.wasm
+
+# Build from source
+cd soroban-contracts/escrow
+cargo build --target wasm32-unknown-unknown --release
+soroban contract optimize --wasm target/wasm32-unknown-unknown/release/escrow.wasm
+
+# Compare hashes
+sha256sum deployed.wasm
+sha256sum target/wasm32-unknown-unknown/release/escrow_optimized.wasm
+```
+
 ## ⛓️ Blockchain
 
 **Soroban Smart Contract** (Rust)
