@@ -47,230 +47,6 @@ Unlike simple payment processors, BOOMERANG is a **complete payment recovery eco
 
 Give it a payment — and within seconds it tells you: *Real or Failed, and who caused it, and when, and whether the payout provider is trusted.*
 
-## 🎨 Vision & Use Cases
-
-### Vision
-
-> *"A world where every cross-border payment — from a $50 remittance to a $50,000 business transfer — can be verified in under 5 seconds, by anyone, anywhere, for $0.00001."*
-
-BOOMERANG's mission is to become the **global trust layer for cross-border payments** — the way SSL/TLS became the trust layer for internet data. We aim to make payment failures as **technically impossible** as forging a cryptographic signature.
-
-### Use Cases by Sector
-
-| Sector | Use Case | Market Size (TAM) | BOOMERANG's Entry Point |
-|--------|----------|-------------------|------------------------|
-| **Remittances** | Migrant workers sending money home (Philippines, Vietnam, India) | $589B | Gaian API integration for Southeast Asia corridors |
-| **E-commerce** | Cross-border merchant payouts (Shopify, WooCommerce sellers) | $6.3T | Instant settlement with escrow protection |
-| **Gig Economy** | Freelancer payments (Upwork, Fiverr alternatives) | $455B | Multi-currency payouts with recovery guarantees |
-| **B2B Payments** | Supplier payments across borders | $23T | Institutional custody via Fystack MPC |
-| **Charity & Aid** | NGO disbursements to beneficiaries | $410B | Cryptographic proof of delivery for donors |
-| **Travel & Hospitality** | Hotel/tour operator settlements | $1.4T | Real-time currency conversion with escrow |
-
-**Primary Target:** Remittance corridor (Vietnam, Philippines, Thailand) — $120B annual volume, 25-35% failure rate, average resolution time 10 days.
-
-### Market Opportunity
-
-| Market Segment | TAM | BOOMERANG's Entry Point |
-|----------------|-----|------------------------|
-| **Cross-Border Remittances** | $589B | Southeast Asia corridors via Gaian |
-| **Blockchain Payment Escrow** | $12.3B | Soroban-based conditional escrow ($0.00001/tx) |
-| **Payment Recovery Software** | $8.7B | Deterministic classifier + safe retry engine |
-| **Institutional Crypto Custody** | $3.2B | Fystack MPC wallet integration |
-| **Total Addressable Market** | **$613B+** | **Unified payment recovery protocol** |
-
-## 🧰 Tech Stack
-
-### Frontend
-- **Framework:** Next.js 15 (App Router, React Server Components)
-- **Language:** TypeScript 5.5
-- **Styling:** Tailwind CSS 3.4
-- **Wallet Integration:** 
-  - Freighter Wallet SDK
-  - Varial Wallet SDK
-- **State Management:** React Context + Zustand
-- **HTTP Client:** Fetch API (native)
-- **Build Tool:** Turbo (pnpm workspace)
-
-### Backend
-- **Runtime:** Node.js 20 LTS
-- **Framework:** Express.js 4.19
-- **Language:** TypeScript 5.5
-- **ORM:** Prisma 5.17
-- **Database:** PostgreSQL 16 (Neon serverless)
-- **Authentication:** JWT (jsonwebtoken)
-- **Security:** 
-  - Helmet.js (HTTP headers)
-  - express-rate-limit (DDoS protection)
-  - bcryptjs (password hashing)
-- **Environment:** dotenv 16.4
-- **Testing:** Vitest 2.0
-
-### Blockchain
-- **Smart Contract Language:** Rust 1.100+
-- **Contract Platform:** Stellar Soroban
-- **SDK:** @stellar/stellar-sdk 13.1.0
-- **Network:** Stellar Testnet
-- **Wallet Standards:** SEP-0007 (URI schemes), SEP-0010 (auth)
-- **Contract Testing:** soroban-sdk test framework
-
-### Payment Providers
-- **Gaian API:** RESTful payout integration (Southeast Asia)
-- **Fystack SDK:** MPC wallet threshold signatures
-- **Reflector Oracle:** Real-time FX rates (optional)
-
-### Infrastructure
-- **Hosting:** Render.com (backend), Vercel (frontend)
-- **Database:** Neon (serverless PostgreSQL)
-- **CI/CD:** GitHub Actions
-- **Monorepo:** pnpm workspaces + Turborepo
-- **Container:** Docker (multi-stage Dockerfile)
-
-### Development Tools
-- **Package Manager:** pnpm 12.16.1
-- **Build System:** TypeScript Compiler (tsc) + tsx
-- **Linting:** ESLint + Prettier (optional)
-- **Testing:** Vitest (unit), Supertest (integration)
-- **Version Control:** Git + GitHub
-
-## 📂 Project Structure
-
-```
-boomerang/
-├── apps/
-│   ├── api/                          # Express.js Backend API
-│   │   ├── src/
-│   │   │   ├── server.ts            # Express server entry point
-│   │   │   ├── routes/              # API route handlers
-│   │   │   │   ├── auth.ts          # JWT authentication routes
-│   │   │   │   ├── payments.ts      # Payment creation & status
-│   │   │   │   ├── organizations.ts # Multi-tenant org management
-│   │   │   │   └── health.ts        # Health check endpoint
-│   │   │   ├── services/            # Business logic layer
-│   │   │   │   ├── stellar-service.ts   # Soroban escrow operations
-│   │   │   │   ├── gaian-service.ts     # Gaian payout API client
-│   │   │   │   ├── fystack-service.ts   # Fystack MPC signing
-│   │   │   │   └── recovery-service.ts  # Payment recovery logic
-│   │   │   ├── lib/
-│   │   │   │   ├── prisma.ts        # Prisma client singleton
-│   │   │   │   └── jwt.ts           # JWT token utilities
-│   │   │   └── middleware/
-│   │   │       ├── auth.ts          # JWT verification middleware
-│   │   │       └── rate-limit.ts    # Rate limiting config
-│   │   ├── package.json
-│   │   └── tsconfig.json
-│   │
-│   └── web/                          # Next.js Frontend
-│       ├── app/                      # Next.js 15 App Router
-│       │   ├── layout.tsx           # Root layout
-│       │   ├── page.tsx             # Landing page
-│       │   ├── dashboard/
-│       │   │   ├── page.tsx         # Dashboard home
-│       │   │   ├── send/
-│       │   │   │   └── page.tsx     # Send payment flow
-│       │   │   └── history/
-│       │   │       └── page.tsx     # Payment history
-│       │   └── api/                 # Next.js API routes (proxies)
-│       ├── components/
-│       │   ├── wallet/              # Wallet connection UI
-│       │   │   ├── ConnectButton.tsx
-│       │   │   └── WalletProvider.tsx
-│       │   ├── payments/            # Payment UI components
-│       │   │   ├── PaymentForm.tsx
-│       │   │   ├── PaymentStatus.tsx
-│       │   │   └── RecoveryPassport.tsx
-│       │   └── ui/                  # Shared UI components
-│       ├── lib/
-│       │   ├── stellar.ts           # Stellar wallet utilities
-│       │   └── api-client.ts        # Backend API client
-│       ├── package.json
-│       └── tsconfig.json
-│
-├── packages/
-│   ├── stellar/                      # Stellar/Soroban SDK wrapper
-│   │   ├── src/
-│   │   │   ├── escrow-client.ts     # Soroban escrow contract client
-│   │   │   ├── wallet-adapter.ts    # Multi-wallet adapter
-│   │   │   └── types.ts             # Stellar type definitions
-│   │   └── package.json
-│   │
-│   ├── recovery-engine/              # Payment recovery classifier
-│   │   ├── src/
-│   │   │   ├── classifier.ts        # Status code classifier
-│   │   │   ├── state-machine.ts     # Payment state transitions
-│   │   │   └── retry-strategy.ts    # Exponential backoff logic
-│   │   ├── __tests__/               # 22 unit tests
-│   │   └── package.json
-│   │
-│   ├── evidence/                     # Evidence hash generation
-│   │   ├── src/
-│   │   │   ├── hasher.ts            # SHA256 evidence hashing
-│   │   │   └── anchor.ts            # Stellar transaction anchoring
-│   │   └── package.json
-│   │
-│   ├── gaian/                        # Gaian API client
-│   │   ├── src/
-│   │   │   ├── client.ts            # Gaian RESTful API wrapper
-│   │   │   ├── simulator.ts         # 8 deterministic test scenarios
-│   │   │   └── types.ts             # Gaian response types
-│   │   └── package.json
-│   │
-│   └── shared/                       # Shared utilities
-│       ├── src/
-│       │   ├── types.ts             # Cross-package type definitions
-│       │   ├── errors.ts            # Custom error classes
-│       │   └── constants.ts         # Shared constants
-│       └── package.json
-│
-├── soroban-contracts/                # Rust smart contracts
-│   ├── escrow/
-│   │   ├── src/
-│   │   │   ├── lib.rs               # Escrow contract entry point
-│   │   │   ├── storage.rs           # Contract storage helpers
-│   │   │   └── types.rs             # Soroban type definitions
-│   │   ├── Cargo.toml               # Rust dependencies
-│   │   └── README.md
-│   └── __tests__/                   # 19 Rust contract tests
-│
-├── prisma/
-│   ├── schema.prisma                # Database schema definition
-│   └── migrations/                  # Prisma migration history
-│
-├── scripts/
-│   ├── deploy-contract.bat          # Deploy Soroban contract (Windows)
-│   ├── build-contract.bat           # Build WASM binary
-│   └── run-contract-tests.bat       # Run Rust tests
-│
-├── docs/
-│   ├── ARCHITECTURE.md              # Detailed architecture documentation
-│   ├── IMPLEMENTATION_PLAN.md       # Development roadmap
-│   └── VARIAL_WALLET_FIX.md         # Wallet integration guide
-│
-├── .env.example                     # Environment variable template
-├── .gitignore
-├── package.json                     # Root workspace config
-├── pnpm-workspace.yaml              # pnpm monorepo config
-├── pnpm-lock.yaml                   # Dependency lockfile
-├── tsconfig.json                    # Root TypeScript config
-├── Dockerfile                       # Production container image
-└── README.md                        # This file
-```
-
-### Key Directories Explained
-
-**`apps/api`** — Backend Express API handling payment orchestration, Soroban interactions, and provider integrations. Contains 12 integration tests covering 8 payment scenarios.
-
-**`apps/web`** — Next.js 15 frontend with wallet connection, payment forms, and recovery passport display. Uses App Router for server-side rendering.
-
-**`packages/stellar`** — Shared Soroban contract client. Wraps `@stellar/stellar-sdk` with escrow-specific helpers (create_escrow, settle_success, settle_refund).
-
-**`packages/recovery-engine`** — Deterministic payment classifier. Analyzes Gaian/Fystack responses and decides: release escrow, refund, or retry. Includes 22 unit tests.
-
-**`packages/gaian`** — Gaian API client with 8 simulated scenarios (success, invalid account, timeout, provider down, etc.) for testing without live API keys.
-
-**`soroban-contracts/escrow`** — Rust smart contract deployed on Stellar testnet. Handles conditional USDC escrow with intent hash verification. 19 security tests pass.
-
-**`prisma/`** — PostgreSQL schema with User, Payment, Organization, PaymentAttempt, and RecoveryPassport models. Uses Neon serverless database.
-
 ## 🔴 Problem Statement
 
 The global cross-border payment system is fundamentally broken. Here is the scale of the crisis:
@@ -743,6 +519,230 @@ flowchart TD
 - [ ] Cross-chain bridges (Ethereum, Polygon)
 - [ ] Advanced analytics dashboard
 - [ ] Enterprise API
+
+## 🎨 Vision & Use Cases
+
+### Vision
+
+> *"A world where every cross-border payment — from a $50 remittance to a $50,000 business transfer — can be verified in under 5 seconds, by anyone, anywhere, for $0.00001."*
+
+BOOMERANG's mission is to become the **global trust layer for cross-border payments** — the way SSL/TLS became the trust layer for internet data. We aim to make payment failures as **technically impossible** as forging a cryptographic signature.
+
+### Use Cases by Sector
+
+| Sector | Use Case | Market Size (TAM) | BOOMERANG's Entry Point |
+|--------|----------|-------------------|------------------------|
+| **Remittances** | Migrant workers sending money home (Philippines, Vietnam, India) | $589B | Gaian API integration for Southeast Asia corridors |
+| **E-commerce** | Cross-border merchant payouts (Shopify, WooCommerce sellers) | $6.3T | Instant settlement with escrow protection |
+| **Gig Economy** | Freelancer payments (Upwork, Fiverr alternatives) | $455B | Multi-currency payouts with recovery guarantees |
+| **B2B Payments** | Supplier payments across borders | $23T | Institutional custody via Fystack MPC |
+| **Charity & Aid** | NGO disbursements to beneficiaries | $410B | Cryptographic proof of delivery for donors |
+| **Travel & Hospitality** | Hotel/tour operator settlements | $1.4T | Real-time currency conversion with escrow |
+
+**Primary Target:** Remittance corridor (Vietnam, Philippines, Thailand) — $120B annual volume, 25-35% failure rate, average resolution time 10 days.
+
+### Market Opportunity
+
+| Market Segment | TAM | BOOMERANG's Entry Point |
+|----------------|-----|------------------------|
+| **Cross-Border Remittances** | $589B | Southeast Asia corridors via Gaian |
+| **Blockchain Payment Escrow** | $12.3B | Soroban-based conditional escrow ($0.00001/tx) |
+| **Payment Recovery Software** | $8.7B | Deterministic classifier + safe retry engine |
+| **Institutional Crypto Custody** | $3.2B | Fystack MPC wallet integration |
+| **Total Addressable Market** | **$613B+** | **Unified payment recovery protocol** |
+
+## 🧰 Tech Stack
+
+### Frontend
+- **Framework:** Next.js 15 (App Router, React Server Components)
+- **Language:** TypeScript 5.5
+- **Styling:** Tailwind CSS 3.4
+- **Wallet Integration:** 
+  - Freighter Wallet SDK
+  - Varial Wallet SDK
+- **State Management:** React Context + Zustand
+- **HTTP Client:** Fetch API (native)
+- **Build Tool:** Turbo (pnpm workspace)
+
+### Backend
+- **Runtime:** Node.js 20 LTS
+- **Framework:** Express.js 4.19
+- **Language:** TypeScript 5.5
+- **ORM:** Prisma 5.17
+- **Database:** PostgreSQL 16 (Neon serverless)
+- **Authentication:** JWT (jsonwebtoken)
+- **Security:** 
+  - Helmet.js (HTTP headers)
+  - express-rate-limit (DDoS protection)
+  - bcryptjs (password hashing)
+- **Environment:** dotenv 16.4
+- **Testing:** Vitest 2.0
+
+### Blockchain
+- **Smart Contract Language:** Rust 1.100+
+- **Contract Platform:** Stellar Soroban
+- **SDK:** @stellar/stellar-sdk 13.1.0
+- **Network:** Stellar Testnet
+- **Wallet Standards:** SEP-0007 (URI schemes), SEP-0010 (auth)
+- **Contract Testing:** soroban-sdk test framework
+
+### Payment Providers
+- **Gaian API:** RESTful payout integration (Southeast Asia)
+- **Fystack SDK:** MPC wallet threshold signatures
+- **Reflector Oracle:** Real-time FX rates (optional)
+
+### Infrastructure
+- **Hosting:** Render.com (backend), Vercel (frontend)
+- **Database:** Neon (serverless PostgreSQL)
+- **CI/CD:** GitHub Actions
+- **Monorepo:** pnpm workspaces + Turborepo
+- **Container:** Docker (multi-stage Dockerfile)
+
+### Development Tools
+- **Package Manager:** pnpm 12.16.1
+- **Build System:** TypeScript Compiler (tsc) + tsx
+- **Linting:** ESLint + Prettier (optional)
+- **Testing:** Vitest (unit), Supertest (integration)
+- **Version Control:** Git + GitHub
+
+## 📂 Project Structure
+
+```
+boomerang/
+├── apps/
+│   ├── api/                          # Express.js Backend API
+│   │   ├── src/
+│   │   │   ├── server.ts            # Express server entry point
+│   │   │   ├── routes/              # API route handlers
+│   │   │   │   ├── auth.ts          # JWT authentication routes
+│   │   │   │   ├── payments.ts      # Payment creation & status
+│   │   │   │   ├── organizations.ts # Multi-tenant org management
+│   │   │   │   └── health.ts        # Health check endpoint
+│   │   │   ├── services/            # Business logic layer
+│   │   │   │   ├── stellar-service.ts   # Soroban escrow operations
+│   │   │   │   ├── gaian-service.ts     # Gaian payout API client
+│   │   │   │   ├── fystack-service.ts   # Fystack MPC signing
+│   │   │   │   └── recovery-service.ts  # Payment recovery logic
+│   │   │   ├── lib/
+│   │   │   │   ├── prisma.ts        # Prisma client singleton
+│   │   │   │   └── jwt.ts           # JWT token utilities
+│   │   │   └── middleware/
+│   │   │       ├── auth.ts          # JWT verification middleware
+│   │   │       └── rate-limit.ts    # Rate limiting config
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   │
+│   └── web/                          # Next.js Frontend
+│       ├── app/                      # Next.js 15 App Router
+│       │   ├── layout.tsx           # Root layout
+│       │   ├── page.tsx             # Landing page
+│       │   ├── dashboard/
+│       │   │   ├── page.tsx         # Dashboard home
+│       │   │   ├── send/
+│       │   │   │   └── page.tsx     # Send payment flow
+│       │   │   └── history/
+│       │   │       └── page.tsx     # Payment history
+│       │   └── api/                 # Next.js API routes (proxies)
+│       ├── components/
+│       │   ├── wallet/              # Wallet connection UI
+│       │   │   ├── ConnectButton.tsx
+│       │   │   └── WalletProvider.tsx
+│       │   ├── payments/            # Payment UI components
+│       │   │   ├── PaymentForm.tsx
+│       │   │   ├── PaymentStatus.tsx
+│       │   │   └── RecoveryPassport.tsx
+│       │   └── ui/                  # Shared UI components
+│       ├── lib/
+│       │   ├── stellar.ts           # Stellar wallet utilities
+│       │   └── api-client.ts        # Backend API client
+│       ├── package.json
+│       └── tsconfig.json
+│
+├── packages/
+│   ├── stellar/                      # Stellar/Soroban SDK wrapper
+│   │   ├── src/
+│   │   │   ├── escrow-client.ts     # Soroban escrow contract client
+│   │   │   ├── wallet-adapter.ts    # Multi-wallet adapter
+│   │   │   └── types.ts             # Stellar type definitions
+│   │   └── package.json
+│   │
+│   ├── recovery-engine/              # Payment recovery classifier
+│   │   ├── src/
+│   │   │   ├── classifier.ts        # Status code classifier
+│   │   │   ├── state-machine.ts     # Payment state transitions
+│   │   │   └── retry-strategy.ts    # Exponential backoff logic
+│   │   ├── __tests__/               # 22 unit tests
+│   │   └── package.json
+│   │
+│   ├── evidence/                     # Evidence hash generation
+│   │   ├── src/
+│   │   │   ├── hasher.ts            # SHA256 evidence hashing
+│   │   │   └── anchor.ts            # Stellar transaction anchoring
+│   │   └── package.json
+│   │
+│   ├── gaian/                        # Gaian API client
+│   │   ├── src/
+│   │   │   ├── client.ts            # Gaian RESTful API wrapper
+│   │   │   ├── simulator.ts         # 8 deterministic test scenarios
+│   │   │   └── types.ts             # Gaian response types
+│   │   └── package.json
+│   │
+│   └── shared/                       # Shared utilities
+│       ├── src/
+│       │   ├── types.ts             # Cross-package type definitions
+│       │   ├── errors.ts            # Custom error classes
+│       │   └── constants.ts         # Shared constants
+│       └── package.json
+│
+├── soroban-contracts/                # Rust smart contracts
+│   ├── escrow/
+│   │   ├── src/
+│   │   │   ├── lib.rs               # Escrow contract entry point
+│   │   │   ├── storage.rs           # Contract storage helpers
+│   │   │   └── types.rs             # Soroban type definitions
+│   │   ├── Cargo.toml               # Rust dependencies
+│   │   └── README.md
+│   └── __tests__/                   # 19 Rust contract tests
+│
+├── prisma/
+│   ├── schema.prisma                # Database schema definition
+│   └── migrations/                  # Prisma migration history
+│
+├── scripts/
+│   ├── deploy-contract.bat          # Deploy Soroban contract (Windows)
+│   ├── build-contract.bat           # Build WASM binary
+│   └── run-contract-tests.bat       # Run Rust tests
+│
+├── docs/
+│   ├── ARCHITECTURE.md              # Detailed architecture documentation
+│   ├── IMPLEMENTATION_PLAN.md       # Development roadmap
+│   └── VARIAL_WALLET_FIX.md         # Wallet integration guide
+│
+├── .env.example                     # Environment variable template
+├── .gitignore
+├── package.json                     # Root workspace config
+├── pnpm-workspace.yaml              # pnpm monorepo config
+├── pnpm-lock.yaml                   # Dependency lockfile
+├── tsconfig.json                    # Root TypeScript config
+├── Dockerfile                       # Production container image
+└── README.md                        # This file
+```
+
+### Key Directories Explained
+
+**`apps/api`** — Backend Express API handling payment orchestration, Soroban interactions, and provider integrations. Contains 12 integration tests covering 8 payment scenarios.
+
+**`apps/web`** — Next.js 15 frontend with wallet connection, payment forms, and recovery passport display. Uses App Router for server-side rendering.
+
+**`packages/stellar`** — Shared Soroban contract client. Wraps `@stellar/stellar-sdk` with escrow-specific helpers (create_escrow, settle_success, settle_refund).
+
+**`packages/recovery-engine`** — Deterministic payment classifier. Analyzes Gaian/Fystack responses and decides: release escrow, refund, or retry. Includes 22 unit tests.
+
+**`packages/gaian`** — Gaian API client with 8 simulated scenarios (success, invalid account, timeout, provider down, etc.) for testing without live API keys.
+
+**`soroban-contracts/escrow`** — Rust smart contract deployed on Stellar testnet. Handles conditional USDC escrow with intent hash verification. 19 security tests pass.
+
+**`prisma/`** — PostgreSQL schema with User, Payment, Organization, PaymentAttempt, and RecoveryPassport models. Uses Neon serverless database.
 
 ## 🚀 Quick start
 
