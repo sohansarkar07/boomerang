@@ -46,7 +46,6 @@ export class EscrowClient {
   private verifierKeypair: Keypair;
 
   constructor() {
-    // Read env vars at construction time, not module load time
     const contractId = process.env.ESCROW_CONTRACT_ID;
     const verifierSecret = process.env.VERIFIER_SECRET_KEY;
     
@@ -56,14 +55,8 @@ export class EscrowClient {
     
     this.server = new SorobanRpc.Server(TESTNET_CONFIG.rpcUrl, { allowHttp: false });
     
-    try {
-      // SDK 12.3.0: Contract expects Address in ScAddress format
-      // Use Address class to properly encode the contract address
-      const addr = Address.fromString(contractId);
-      this.contract = new Contract(addr.toScAddress());
-    } catch (error) {
-      throw new Error(`Failed to parse contract address ${contractId}: ${error instanceof Error ? error.message : String(error)}`);
-    }
+    // SDK 13.x: Contract constructor accepts C-format directly
+    this.contract = new Contract(contractId);
     
     this.verifierKeypair = Keypair.fromSecret(verifierSecret);
   }
