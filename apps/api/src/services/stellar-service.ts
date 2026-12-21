@@ -106,19 +106,36 @@ export async function buildDepositInstructions(params: {
     paymentId: params.paymentId
   });
 
-  const xdr = await client.buildDepositXdr({
-    payerPublicKey: params.payerPublicKey,
-    usdcAmount: usdcStroops,
-    paymentId: params.paymentId,
-  });
+  try {
+    const xdr = await client.buildDepositXdr({
+      payerPublicKey: params.payerPublicKey,
+      usdcAmount: usdcStroops,
+      paymentId: params.paymentId,
+    });
 
-  return {
-    contractId,
-    paymentIntentId: params.paymentId,
-    usdcAmount: params.usdcAmountUsdc,
-    unsignedXdr: xdr,
-    isLive: true,
-  };
+    console.log('[stellar-service] buildDepositXdr succeeded, XDR length:', xdr.length);
+
+    return {
+      contractId,
+      paymentIntentId: params.paymentId,
+      usdcAmount: params.usdcAmountUsdc,
+      unsignedXdr: xdr,
+      isLive: true,
+    };
+  } catch (error) {
+    console.error('[stellar-service] buildDepositXdr failed:', error);
+    console.error('[stellar-service] Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+    
+    // Return stub instead of crashing
+    return {
+      contractId,
+      paymentIntentId: params.paymentId,
+      usdcAmount: params.usdcAmountUsdc,
+      unsignedXdr: '',
+      isLive: false,
+      error: error instanceof Error ? error.message : String(error),
+    } as any;
+  }
 }
 
 export async function buildRefundInstructions(params: {

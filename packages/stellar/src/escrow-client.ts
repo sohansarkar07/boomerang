@@ -137,28 +137,41 @@ export class EscrowClient {
       paymentId: params.paymentId
     });
     
-    const account = await this.server.getAccount(params.payerPublicKey);
-    const intentHashBuf = EscrowClient.intentHash(params.paymentId);
+    try {
+      console.log('[escrow-client] Fetching account from Stellar network...');
+      const account = await this.server.getAccount(params.payerPublicKey);
+      console.log('[escrow-client] Account fetched successfully, sequence:', account.sequenceNumber());
+      
+      const intentHashBuf = EscrowClient.intentHash(params.paymentId);
 
-    const tx = new TransactionBuilder(account, {
-      fee: '100000',
-      networkPassphrase: TESTNET_CONFIG.networkPassphrase,
-    })
-      .addOperation(
-        this.contract.call(
-          'create_escrow',
-          nativeToScVal(params.payerPublicKey, { type: 'address' }),
-          nativeToScVal(params.usdcAmount, { type: 'i128' }),
-          xdr.ScVal.scvBytes(intentHashBuf),
-        ),
-      )
-      .setTimeout(300)
-      .build();
+      const tx = new TransactionBuilder(account, {
+        fee: '100000',
+        networkPassphrase: TESTNET_CONFIG.networkPassphrase,
+      })
+        .addOperation(
+          this.contract.call(
+            'create_escrow',
+            nativeToScVal(params.payerPublicKey, { type: 'address' }),
+            nativeToScVal(params.usdcAmount, { type: 'i128' }),
+            xdr.ScVal.scvBytes(intentHashBuf),
+          ),
+        )
+        .setTimeout(300)
+        .build();
 
-    // Skip prepareTransaction simulation for now - just return the unsigned XDR
-    // The real wallet (Freighter/Fystack) will simulate when signing
-    console.log('[escrow-client] Transaction built successfully, returning XDR');
-    return tx.toXDR();
+      // Skip prepareTransaction simulation for now - just return the unsigned XDR
+      // The real wallet (Freighter/Fystack) will simulate when signing
+      console.log('[escrow-client] Transaction built successfully, returning XDR');
+      return tx.toXDR();
+    } catch (error) {
+      console.error('[escrow-client] buildDepositXdr failed:', error);
+      if (error instanceof Error) {
+        console.error('[escrow-client] Error name:', error.name);
+        console.error('[escrow-client] Error message:', error.message);
+        console.error('[escrow-client] Error stack:', error.stack);
+      }
+      throw error;
+    }
   }
 
   /** Submit a settlement attestation (success) — signed by the backend verifier */
