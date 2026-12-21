@@ -15,13 +15,20 @@ function ok<T>(res: Parameters<typeof res.json>[0], data: T, requestId: string) 
 
 // GET /api/payments/contract-status - Debug endpoint to check contract initialization
 paymentsRouter.get('/contract-status', async (req, res, next) => {
+  process.stdout.write('\n=== CONTRACT STATUS DEBUG ENDPOINT CALLED ===\n');
+  
   try {
     const contractId = process.env.ESCROW_CONTRACT_ID;
     const verifierKey = process.env.VERIFIER_SECRET_KEY;
     
+    process.stdout.write(`Contract ID from env: ${contractId || 'NOT SET'}\n`);
+    process.stdout.write(`Verifier key: ${verifierKey ? 'SET' : 'NOT SET'}\n`);
+    
     // Try to get escrow client
+    process.stdout.write('Attempting to get escrow client...\n');
     const { getEscrowClient } = await import('../services/stellar-service');
     const client = getEscrowClient();
+    process.stdout.write(`Escrow client result: ${client ? 'SUCCESS' : 'NULL'}\n`);
     
     const status = {
       contractIdSet: !!contractId,
@@ -32,8 +39,10 @@ paymentsRouter.get('/contract-status', async (req, res, next) => {
       timestamp: new Date().toISOString(),
     };
     
+    process.stdout.write('=== STATUS CHECK COMPLETE ===\n\n');
     res.json({ success: true, data: status });
   } catch (error) {
+    process.stdout.write(`=== STATUS CHECK ERROR: ${error} ===\n\n`);
     res.json({ 
       success: false, 
       error: {
