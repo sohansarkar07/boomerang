@@ -466,6 +466,7 @@ export function InstitutionalPageRedesign() {
           {/* Quick Actions - Stack on mobile */}
           <div className="lg:col-span-5 grid grid-cols-2 gap-3 md:gap-4">
             <button 
+              onClick={() => setShowCreateModal(true)}
               className="h-[120px] rounded-[24px] flex flex-col items-center justify-center gap-3 transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-98 focus:outline-none focus:ring-2 focus:ring-[#3FB950] focus:ring-offset-2"
               style={{ background: 'linear-gradient(135deg, #0B1F12 0%, #1F6B3A 100%)' }}
             >
@@ -481,6 +482,7 @@ export function InstitutionalPageRedesign() {
             </button>
 
             <button 
+              onClick={() => navigate('/dashboard')}
               className="h-[120px] rounded-[24px] flex flex-col items-center justify-center gap-3 transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-98 focus:outline-none focus:ring-2 focus:ring-[#3FB950] focus:ring-offset-2"
               style={{ background: 'linear-gradient(135deg, #0B1F12 0%, #1F6B3A 100%)' }}
             >
@@ -496,6 +498,7 @@ export function InstitutionalPageRedesign() {
             </button>
 
             <button 
+              onClick={() => navigate('/dashboard')}
               className="h-[120px] rounded-[24px] flex flex-col items-center justify-center gap-3 transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-98 focus:outline-none focus:ring-2 focus:ring-[#3FB950] focus:ring-offset-2"
               style={{ background: 'white' }}
             >
@@ -511,6 +514,7 @@ export function InstitutionalPageRedesign() {
             </button>
 
             <button 
+              onClick={() => navigate('/institutional/members')}
               className="h-[120px] rounded-[24px] flex flex-col items-center justify-center gap-3 transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-98 focus:outline-none focus:ring-2 focus:ring-[#3FB950] focus:ring-offset-2"
               style={{ background: 'white' }}
             >
