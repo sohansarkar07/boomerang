@@ -50,46 +50,17 @@ export class EscrowClient {
     const contractId = process.env.ESCROW_CONTRACT_ID;
     const verifierSecret = process.env.VERIFIER_SECRET_KEY;
     
-    process.stdout.write('[EscrowClient constructor] ===== CONSTRUCTOR CALLED =====\n');
-    process.stdout.write(`[EscrowClient constructor] ESCROW_CONTRACT_ID: ${contractId || 'MISSING'}\n`);
-    process.stdout.write(`[EscrowClient constructor] VERIFIER_SECRET_KEY: ${verifierSecret ? 'SET' : 'MISSING'}\n`);
-    
-    if (!contractId) {
-      throw new Error('ESCROW_CONTRACT_ID is not set');
+    if (!contractId || !verifierSecret) {
+      throw new Error('Missing ESCROW_CONTRACT_ID or VERIFIER_SECRET_KEY');
     }
-    if (!verifierSecret) {
-      throw new Error('VERIFIER_SECRET_KEY is not set');
-    }
-    
-    process.stdout.write('[EscrowClient constructor] Creating Soroban server...\n');
     
     this.server = new SorobanRpc.Server(TESTNET_CONFIG.rpcUrl, { allowHttp: false });
     
-    process.stdout.write('[EscrowClient constructor] Server created, now creating contract...\n');
+    // Simple: just pass the contract ID as-is to Contract constructor
+    // Let the SDK handle the format
+    this.contract = new Contract(contractId);
     
-    // For Stellar SDK 12.3.0, decode the C-format contract address
-    try {
-      process.stdout.write(`[EscrowClient constructor] Decoding C-format contract ID: ${contractId}\n`);
-      
-      // Decode the contract address to raw bytes using StrKey (already imported)
-      const contractBytes = StrKey.decodeContract(contractId);
-      
-      // Convert to hex string for Contract constructor
-      const contractIdHex = Buffer.from(contractBytes).toString('hex');
-      process.stdout.write(`[EscrowClient constructor] Decoded to hex: ${contractIdHex}\n`);
-      
-      // Create contract with hex ID
-      this.contract = new Contract(contractIdHex);
-      process.stdout.write('[EscrowClient constructor] Contract created successfully\n');
-    } catch (error) {
-      process.stdout.write('[EscrowClient constructor] !!!!! CONTRACT CREATION FAILED !!!!!\n');
-      process.stdout.write(`[EscrowClient constructor] Error: ${error instanceof Error ? error.message : String(error)}\n`);
-      throw new Error(`Failed to initialize contract with ID ${contractId}: ${error}`);
-    }
-    
-    process.stdout.write('[EscrowClient constructor] Creating keypair from secret...\n');
     this.verifierKeypair = Keypair.fromSecret(verifierSecret);
-    process.stdout.write('[EscrowClient constructor] ===== CONSTRUCTOR COMPLETE =====\n');
   }
 
   /** SHA-256 of the payment intent ID as a 32-byte Buffer */
@@ -294,27 +265,14 @@ export class EscrowClient {
 
 /** Returns null when ESCROW_CONTRACT_ID is not configured — prevents crashes in dev */
 export function createEscrowClient(): EscrowClient | null {
-  process.stdout.write('[createEscrowClient] ===== FUNCTION CALLED =====\n');
-  process.stdout.write(`[createEscrowClient] ESCROW_CONTRACT_ID: ${process.env.ESCROW_CONTRACT_ID ? 'SET' : 'MISSING'}\n`);
-  process.stdout.write(`[createEscrowClient] VERIFIER_SECRET_KEY: ${process.env.VERIFIER_SECRET_KEY ? 'SET' : 'MISSING'}\n`);
-  
   if (!process.env.ESCROW_CONTRACT_ID || !process.env.VERIFIER_SECRET_KEY) {
-    process.stdout.write('[createEscrowClient] !!!!! MISSING REQUIRED ENV VARS - returning NULL !!!!!\n');
     return null;
   }
   
   try {
-    process.stdout.write('[createEscrowClient] Calling new EscrowClient()...\n');
-    const client = new EscrowClient();
-    process.stdout.write('[createEscrowClient] EscrowClient created successfully\n');
-    process.stdout.write('[createEscrowClient] ===== FUNCTION COMPLETE =====\n');
-    return client;
+    return new EscrowClient();
   } catch (error) {
-    process.stdout.write('[createEscrowClient] !!!!! FAILED TO CREATE CLIENT !!!!!\n');
-    process.stdout.write(`[createEscrowClient] Error: ${error instanceof Error ? error.message : String(error)}\n`);
-    if (error instanceof Error && error.stack) {
-      process.stdout.write(`[createEscrowClient] Stack:\n${error.stack}\n`);
-    }
+    console.error('[createEscrowClient] Failed:', error);
     return null;
   }
 }
