@@ -56,9 +56,14 @@ export class EscrowClient {
     
     this.server = new SorobanRpc.Server(TESTNET_CONFIG.rpcUrl, { allowHttp: false });
     
-    // Simple: just pass the contract ID as-is to Contract constructor
-    // Let the SDK handle the format
-    this.contract = new Contract(contractId);
+    try {
+      // SDK 12.3.0: Contract expects Address in ScAddress format
+      // Use Address class to properly encode the contract address
+      const addr = Address.fromString(contractId);
+      this.contract = new Contract(addr.toScAddress());
+    } catch (error) {
+      throw new Error(`Failed to parse contract address ${contractId}: ${error instanceof Error ? error.message : String(error)}`);
+    }
     
     this.verifierKeypair = Keypair.fromSecret(verifierSecret);
   }
