@@ -51,6 +51,7 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:4173',
   'https://boomerang-t8kd.vercel.app',
+  'https://boomerang-1r3-kappas.vercel.app', // Add your Vercel deployment URL
 ].filter(Boolean);
 
 app.use(cors({
@@ -61,7 +62,10 @@ app.use(cors({
     // Normalize origin (remove trailing slash)
     const normalizedOrigin = origin.replace(/\/$/, '');
     
-    if (allowedOrigins.includes(normalizedOrigin)) {
+    // Check if origin matches allowed list or is a vercel.app subdomain
+    const isVercelApp = normalizedOrigin.match(/^https:\/\/boomerang-.*\.vercel\.app$/);
+    
+    if (allowedOrigins.includes(normalizedOrigin) || isVercelApp) {
       callback(null, true);
     } else {
       console.warn(`[cors] Blocked origin: ${origin} (normalized: ${normalizedOrigin})`);
