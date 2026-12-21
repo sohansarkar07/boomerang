@@ -463,38 +463,44 @@ export function InstitutionalPageRedesign() {
               )}
 
               {/* Fund Wallet Button - Show when balance is 0 */}
-              {selectedWallet?.stellarPublicKey && parseFloat(balance.usdc) === 0 && (
-                <div className="mt-6 p-4 rounded-2xl" style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)' }}>
+              {selectedWallet && parseFloat(balance.usdc) === 0 && (
+                <div className="mt-6 p-4 rounded-2xl" style={{ background: 'rgba(255,193,7,0.2)', border: '1px solid #FFD700' }}>
                   <div className="flex items-start gap-3 mb-3">
                     <AlertTriangle className="w-5 h-5 text-[#FFD700] mt-0.5 shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-white mb-1">Wallet Not Funded</p>
-                      <p className="text-xs" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                      <p className="text-sm font-semibold text-white mb-1">⚠️ Wallet Not Funded</p>
+                      <p className="text-xs" style={{ color: 'rgba(255,255,255,0.9)' }}>
                         Setup USDC trustline and fund your wallet to start processing payments.
                       </p>
                     </div>
                   </div>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => window.open('https://laboratory.stellar.org/#?network=test', '_blank')}
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition-all hover:scale-[1.02] active:scale-98 focus:outline-none focus:ring-2 focus:ring-[#C6FF00] focus:ring-offset-2 focus:ring-offset-transparent"
-                      style={{ background: '#C6FF00', color: '#111' }}
+                      onClick={() => {
+                        const url = selectedWallet.stellarPublicKey 
+                          ? `https://laboratory.stellar.org/#account-creator?network=test`
+                          : 'https://laboratory.stellar.org/#?network=test';
+                        window.open(url, '_blank');
+                        toast.success('Opening Stellar Laboratory...');
+                      }}
+                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition-all hover:scale-[1.02] active:scale-98 focus:outline-none focus:ring-2 focus:ring-[#FFD700] focus:ring-offset-2 focus:ring-offset-transparent"
+                      style={{ background: '#FFD700', color: '#111' }}
                     >
                       <Wallet className="w-4 h-4" />
-                      Setup & Fund
+                      Setup & Fund USDC
                     </button>
-                    <button
-                      onClick={() => {
-                        if (selectedWallet?.stellarPublicKey) {
+                    {selectedWallet.stellarPublicKey && (
+                      <button
+                        onClick={() => {
                           navigator.clipboard.writeText(selectedWallet.stellarPublicKey);
                           toast.success('Address copied!');
-                        }
-                      }}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition-all hover:scale-[1.02] active:scale-98 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
-                      style={{ background: 'rgba(255,255,255,0.15)', color: 'white', border: '1px solid rgba(255,255,255,0.3)' }}
-                    >
-                      Copy Address
-                    </button>
+                        }}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition-all hover:scale-[1.02] active:scale-98 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent"
+                        style={{ background: 'rgba(255,255,255,0.2)', color: 'white', border: '1px solid rgba(255,255,255,0.4)' }}
+                      >
+                        Copy Address
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

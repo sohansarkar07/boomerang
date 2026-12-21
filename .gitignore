@@ -13,3 +13,5 @@ coverage/
 .nyc_output/
 *.wasm
 *.optimized.wasm
+
+.vercel
