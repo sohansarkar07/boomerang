@@ -55,8 +55,10 @@ export class EscrowClient {
     
     this.server = new SorobanRpc.Server(TESTNET_CONFIG.rpcUrl, { allowHttp: false });
     
-    // SDK 13.x: Contract constructor accepts C-format directly
-    this.contract = new Contract(contractId);
+    // SDK 13.x: Contract constructor requires Address object, NOT string
+    // Create Address from C-format string, then pass to Contract
+    const contractAddress = new Address(contractId);
+    this.contract = new Contract(contractAddress);
     
     this.verifierKeypair = Keypair.fromSecret(verifierSecret);
   }
