@@ -533,10 +533,54 @@ export function InstitutionalPage() {
                   </div>
                 </div>
 
+                {/* Fund Wallet Button */}
+                {parseFloat(balance.usdcBalance) === 0 && balance.stellarAddress && (
+                  <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-button">
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="w-5 h-5 text-yellow-600 mt-0.5 shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-yellow-900 mb-1">Wallet Not Funded</p>
+                        <p className="text-xs text-yellow-800 mb-3">
+                          This wallet needs USDC trustline and funding to process payments.
+                        </p>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => window.open(`https://laboratory.stellar.org/#?network=test`, '_blank')}
+                            className="text-xs px-3 py-1.5 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors font-medium"
+                          >
+                            Setup Trustline & Fund
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (balance.stellarAddress) {
+                                navigator.clipboard.writeText(balance.stellarAddress);
+                                toast.success('Address copied to clipboard');
+                              }
+                            }}
+                            className="text-xs px-3 py-1.5 border border-yellow-600 text-yellow-900 rounded-lg hover:bg-yellow-100 transition-colors font-medium"
+                          >
+                            Copy Address
+                          </button>
+                        </div>
+                        <div className="mt-3 pt-3 border-t border-yellow-200">
+                          <p className="text-xs text-yellow-800 font-semibold mb-1.5">Quick Setup Instructions:</p>
+                          <ol className="text-xs text-yellow-800 space-y-1 list-decimal list-inside">
+                            <li>Click "Setup Trustline & Fund" to open Stellar Laboratory</li>
+                            <li>Create trustline to USDC issuer: <code className="bg-yellow-100 px-1 rounded text-[10px]">GBBD47...ZLLFLA5</code></li>
+                            <li>Fund wallet with test USDC from friendbot or faucet</li>
+                            <li>Refresh this page to see updated balance</li>
+                          </ol>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {isOperator ? (
                   <button
                     onClick={handleCreateWithdrawal}
                     className="btn-primary w-full text-sm"
+                    disabled={parseFloat(balance.usdcBalance) === 0}
                   >
                     <ArrowUpRight className="w-4 h-4" />
                     Create Withdrawal
