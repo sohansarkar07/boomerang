@@ -223,6 +223,21 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed architecture docum
 |----------|---------|-------------|---------------|--------|
 | **Escrow Contract** | Stellar Testnet | `CDJBCE4MH45BV7KOS4T6ACD5ZQRGR2TE7PEX5FSFGSEJX6EXM47Y5CVO` | [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDJBCE4MH45BV7KOS4T6ACD5ZQRGR2TE7PEX5FSFGSEJX6EXM47Y5CVO) | ✅ Live |
 
+### Contract Dashboard
+
+![Stellar Expert Contract Dashboard](smartccontractphoto/Screenshot%202026-12-21%20194950.png)
+
+**Contract Summary:**
+- **Type:** WASM contract
+- **Hash:** `971bfe31...a96faaf3`
+- **Creator:** `GD5B...1SKF`
+- **Created:** 2026-12-19 19:09:21 UTC
+- **Data Storage:** 1 entry
+
+**Transaction History:**
+1. **Contract Initialization** - `initialize()` invoked with admin setup
+2. **Contract Creation** - Deployed from WASM code `971bfe31...a96faaf3`
+
 ### Contract Details
 
 **Escrow Contract**
