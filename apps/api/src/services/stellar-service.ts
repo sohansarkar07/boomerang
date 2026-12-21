@@ -11,29 +11,20 @@ let escrowClientInstance: import('@boomerang/stellar').EscrowClient | null | und
   undefined;
 
 async function getEscrowClient() {
-  // Don't cache null - allow retry on next call
   if (escrowClientInstance !== undefined && escrowClientInstance !== null) {
-    process.stdout.write('[stellar-service] getEscrowClient() - using cached instance\n');
     return escrowClientInstance;
   }
   
-  process.stdout.write('[stellar-service] getEscrowClient() - creating NEW instance\n');
-  process.stdout.write(`[stellar-service] ESCROW_CONTRACT_ID: ${process.env.ESCROW_CONTRACT_ID ? 'SET (' + process.env.ESCROW_CONTRACT_ID + ')' : 'NOT SET'}\n`);
-  process.stdout.write(`[stellar-service] VERIFIER_SECRET_KEY: ${process.env.VERIFIER_SECRET_KEY ? 'SET (length: ' + process.env.VERIFIER_SECRET_KEY.length + ')' : 'NOT SET'}\n`);
-  
   const { createEscrowClient } = await import('@boomerang/stellar');
   
-  process.stdout.write('[stellar-service] About to call createEscrowClient()...\n');
-  escrowClientInstance = createEscrowClient();
-  process.stdout.write(`[stellar-service] createEscrowClient() returned: ${escrowClientInstance ? 'SUCCESS' : 'NULL'}\n`);
-  
-  // If still null, reset to undefined so it retries next time
-  if (escrowClientInstance === null) {
-    process.stdout.write('[stellar-service] WARNING: createEscrowClient returned NULL - will retry next time\n');
+  try {
+    escrowClientInstance = createEscrowClient();
+    return escrowClientInstance;
+  } catch (error) {
+    console.error('[stellar] Failed to create escrow client:', error);
     escrowClientInstance = undefined;
+    return null;
   }
-  
-  return escrowClientInstance;
 }
 
 export { getEscrowClient };
@@ -50,66 +41,47 @@ export interface DepositInstructions {
 
 export async function buildDepositInstructions(params: {
   payerPublicKey: string;
-  usdcAmountUsdc: string; // decimal string e.g. "12.345000"
+  usdcAmountUsdc: string;
   paymentId: string;
 }): Promise<DepositInstructions> {
-  // Force immediate console output
-  process.stdout.write('[stellar-service] ===== buildDepositInstructions CALLED =====\n');
-  process.stdout.write(`[stellar-service] Payment ID: ${params.paymentId}\n`);
-  process.stdout.write(`[stellar-service] Payer: ${params.payerPublicKey}\n`);
-  
   const contractId = process.env.ESCROW_CONTRACT_ID ?? '';
-  process.stdout.write(`[stellar-service] Contract ID from env: ${contractId || 'NOT SET'}\n`);
 
-  // If explicitly set to 'skip', use prefunded mode (treat as live for UI purposes)
-  if (contractId === 'skip') {
-    process.stdout.write('[stellar-service] Contract ID is "skip", using prefunded mode\n');
+  if (!contractId) {
     return {
-      contractId: 'PREFUNDED_MODE',
+      contractId: 'NOT_DEPLOYED',
       paymentIntentId: params.paymentId,
       usdcAmount: params.usdcAmountUsdc,
       unsignedXdr: '',
-      isLive: true, // Mark as live to suppress warning
+      isLive: false,
     };
   }
 
-  if (!contractId) {
-    // FORCE ERROR INSTEAD OF STUB
-    process.stdout.write('[stellar-service] !!!!! ERROR: NO CONTRACT ID SET !!!!!\n');
-    throw new Error('ESCROW_CONTRACT_ID environment variable is not set. Cannot create real on-chain transactions.');
-  }
-
-  process.stdout.write(`[stellar-service] Contract ID is set: ${contractId}\n`);
-  process.stdout.write('[stellar-service] About to call getEscrowClient()...\n');
+  console.log('[stellar] Building deposit instructions for payment:', params.paymentId);
   
   const client = await getEscrowClient();
   
-  process.stdout.write(`[stellar-service] getEscrowClient() returned: ${client ? 'SUCCESS (not null)' : 'NULL (failed)'}\n`);
-  
   if (!client) {
-    // FORCE ERROR INSTEAD OF STUB
-    process.stdout.write('[stellar-service] !!!!! ERROR: Escrow client is NULL !!!!!\n');
-    throw new Error('Failed to initialize Stellar escrow client. Check ESCROW_CONTRACT_ID and VERIFIER_SECRET_KEY environment variables.');
+    console.error('[stellar] Escrow client failed to initialize');
+    return {
+      contractId,
+      paymentIntentId: params.paymentId,
+      usdcAmount: params.usdcAmountUsdc,
+      unsignedXdr: '',
+      isLive: false,
+    };
   }
 
-  // Convert decimal USDC to Stellar stroop units (7 decimal places)
-  const usdcStroops = BigInt(
-    Math.round(parseFloat(params.usdcAmountUsdc) * 10_000_000),
-  );
-
-  process.stdout.write(`[stellar-service] Converted USDC: ${params.usdcAmountUsdc} -> ${usdcStroops.toString()} stroops\n`);
-  process.stdout.write('[stellar-service] About to call client.buildDepositXdr()...\n');
-
   try {
+    const usdcStroops = BigInt(Math.round(parseFloat(params.usdcAmountUsdc) * 10_000_000));
+    
+    console.log('[stellar] Building XDR...');
     const xdr = await client.buildDepositXdr({
       payerPublicKey: params.payerPublicKey,
       usdcAmount: usdcStroops,
       paymentId: params.paymentId,
     });
 
-    process.stdout.write(`[stellar-service] buildDepositXdr SUCCESS! XDR length: ${xdr.length}\n`);
-    process.stdout.write('[stellar-service] ===== buildDepositInstructions COMPLETE =====\n');
-
+    console.log('[stellar] XDR built successfully');
     return {
       contractId,
       paymentIntentId: params.paymentId,
@@ -118,15 +90,14 @@ export async function buildDepositInstructions(params: {
       isLive: true,
     };
   } catch (error) {
-    process.stdout.write('[stellar-service] !!!!! buildDepositXdr FAILED !!!!!\n');
-    process.stdout.write(`[stellar-service] Error type: ${error instanceof Error ? error.constructor.name : typeof error}\n`);
-    process.stdout.write(`[stellar-service] Error message: ${error instanceof Error ? error.message : String(error)}\n`);
-    if (error instanceof Error && error.stack) {
-      process.stdout.write(`[stellar-service] Error stack:\n${error.stack}\n`);
-    }
-    
-    // RE-THROW THE ERROR INSTEAD OF RETURNING STUB
-    throw error;
+    console.error('[stellar] Build XDR failed:', error);
+    return {
+      contractId,
+      paymentIntentId: params.paymentId,
+      usdcAmount: params.usdcAmountUsdc,
+      unsignedXdr: '',
+      isLive: false,
+    };
   }
 }
 

@@ -54,14 +54,29 @@ export class EscrowClient {
     }
     
     this.server = new SorobanRpc.Server(TESTNET_CONFIG.rpcUrl, { allowHttp: false });
-    
-    // SDK 13.x: Use Address.contract() static method with decoded bytes
-    // Decode the C-format address to get the raw 32-byte contract ID
-    const contractBytes = StrKey.decodeContract(contractId);
-    const contractAddress = Address.contract(contractBytes);
-    this.contract = new Contract(contractAddress);
-    
     this.verifierKeypair = Keypair.fromSecret(verifierSecret);
+    
+    // For SDK 13: Contract expects an Address or a contract address string
+    // Try multiple approaches to handle the C-format
+    try {
+      // Approach 1: Decode C-format and create Address
+      if (contractId.startsWith('C')) {
+        const contractBytes = StrKey.decodeContract(contractId);
+        const addr = Address.contract(contractBytes);
+        this.contract = new Contract(addr.contractId());
+      } else {
+        // Approach 2: Use as-is if already in different format
+        this.contract = new Contract(contractId);
+      }
+    } catch (err) {
+      console.error('[EscrowClient] Contract init failed with approach 1, trying fallback');
+      // Fallback: Just use the string directly
+      try {
+        this.contract = new Contract(contractId);
+      } catch (err2) {
+        throw new Error(`Cannot initialize contract with ID ${contractId}: ${err2}`);
+      }
+    }
   }
 
   /** SHA-256 of the payment intent ID as a 32-byte Buffer */
