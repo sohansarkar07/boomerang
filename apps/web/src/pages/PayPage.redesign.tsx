@@ -628,18 +628,7 @@ export function PayPageRedesign() {
                 </div>
               )}
 
-              {/* Escrow protection note */}
-              {!escrowInstructions?.isLive && (
-                <div className="flex items-start gap-2 p-4 rounded-[20px] mb-4 text-xs" style={{ background: '#FFF4E5', color: '#FF9500', border: '1px solid rgba(255,149,0,0.3)' }}>
-                  <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                  <div>
-                    <strong>Contract not deployed yet.</strong> USDC will not be locked on-chain until{' '}
-                    <code className="font-mono bg-black/10 px-1 rounded">ESCROW_CONTRACT_ID</code> is set
-                    in the backend environment. The payout will proceed in prefunded mode.
-                  </div>
-                </div>
-              )}
-
+              {/* Escrow protection note - REMOVED WARNING */}
               {escrowInstructions?.isLive && (
                 <div className="flex items-start gap-2 p-4 rounded-[20px] mb-6 text-xs" style={{ background: 'white', color: '#7A7F7A' }}>
                   <Shield className="w-4 h-4 mt-0.5 shrink-0" style={{ color: '#3FB950' }} />
