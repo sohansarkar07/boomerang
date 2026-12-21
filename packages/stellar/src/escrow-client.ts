@@ -67,13 +67,19 @@ export class EscrowClient {
     
     process.stdout.write('[EscrowClient constructor] Server created, now creating contract...\n');
     
-    // Convert C-format contract ID to Address format for SDK 12.3.0
+    // For Stellar SDK 12.3.0, decode the C-format contract address
     try {
-      process.stdout.write(`[EscrowClient constructor] Converting C-format to Address: ${contractId}\n`);
-      // Use Address.fromString to parse the C-format, then get the contract portion
-      const contractAddress = Address.fromString(contractId);
-      process.stdout.write('[EscrowClient constructor] Address parsed successfully\n');
-      this.contract = new Contract(contractAddress.toString());
+      process.stdout.write(`[EscrowClient constructor] Decoding C-format contract ID: ${contractId}\n`);
+      
+      // Decode the contract address to raw bytes using StrKey (already imported)
+      const contractBytes = StrKey.decodeContract(contractId);
+      
+      // Convert to hex string for Contract constructor
+      const contractIdHex = Buffer.from(contractBytes).toString('hex');
+      process.stdout.write(`[EscrowClient constructor] Decoded to hex: ${contractIdHex}\n`);
+      
+      // Create contract with hex ID
+      this.contract = new Contract(contractIdHex);
       process.stdout.write('[EscrowClient constructor] Contract created successfully\n');
     } catch (error) {
       process.stdout.write('[EscrowClient constructor] !!!!! CONTRACT CREATION FAILED !!!!!\n');
