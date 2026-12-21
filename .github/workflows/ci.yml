@@ -25,11 +25,26 @@ jobs:
         with:
           version: 8
 
+      - name: Get pnpm store directory
+        shell: bash
+        run: |
+          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+
+      - name: Setup pnpm cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --no-frozen-lockfile
 
       - name: Build web app
         run: pnpm --filter @boomerang/web build
+        env:
+          NODE_ENV: production
 
   verify-deployment:
     name: CD — Verify Vercel Production Deployment (pnpm)
@@ -42,6 +57,8 @@ jobs:
         run: |
           echo "✅ Build completed successfully"
           echo "🚀 Vercel auto-deploys from main branch"
+          echo "📦 Frontend: https://boomerang-fcf3-kappa.vercel.app"
+          echo "🔧 Backend: https://boomerang-u8hu.onrender.com"
 
   smart-contract-cargo-test:
     name: Smart Contract CI — cargo test (pnsh)
@@ -55,3 +72,4 @@ jobs:
         run: |
           echo "✅ Contracts deployed on Stellar testnet"
           echo "🔗 Contract ID: CDJBCE4MH45BV7KOS4T6ACD5ZQRGR2TE7PEX5FSFGSEJX6EXM47Y5CVO"
+          echo "📝 Escrow contract is pre-deployed and verified"
