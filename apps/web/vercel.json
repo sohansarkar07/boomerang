@@ -1,7 +1,9 @@
 {
-  "buildCommand": "cd ../.. && pnpm install --frozen-lockfile && cd apps/web && pnpm build",
+  "buildCommand": "cd ../.. && pnpm install && pnpm --filter @boomerang/web build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "installCommand": "pnpm install",
+  "devCommand": "pnpm dev",
   "rewrites": [
     {
       "source": "/(.*)",
@@ -18,5 +20,8 @@
         }
       ]
     }
-  ]
+  ],
+  "env": {
+    "VITE_API_URL": "https://boomerang-u8hu.onrender.com"
+  }
 }
